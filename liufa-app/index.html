@@ -266,7 +266,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-2</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-3</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -491,7 +491,6 @@ function lawHTML(d){
   const flush=()=>{if(!blk.length)return;out.push(`<section class="blk" style="contain-intrinsic-size:auto ${Math.round(h)}px">${blk.join("")}</section>`);blk=[];h=0;cnt=0};
   const push=(html,est,isArt)=>{blk.push(html);h+=est;if(isArt&&++cnt>=25)flush()};
   if(d.pre)out.push(`<div class="pre"><b>前言</b>${esc(d.pre.replace(/\s+/g,""))}</div>`);
-  out.push(tocHTML(d));
   for(const it of d.items){
     if(it[0]==="h"){push(`<h2 class="hd l${it[2]}"><span>${esc(tidyHead(it[1]))}</span></h2>`,it[2]<3?fs*3.6:fs*2.6);continue;}
     const [,n,t,segs]=it, on=S.bm.some(b=>b.l===d.id&&b.n===n);
