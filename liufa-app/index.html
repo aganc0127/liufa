@@ -240,7 +240,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-6</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-7</p></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
   <div class="fs-row" id="fsRow"></div>
@@ -353,12 +353,19 @@ function applyState(r){
 }
 
 /* ---------- data ---------- */
-const cache={}; let INDEX=[]; const XLAW=["cv"];
+const cache={}; let INDEX=[]; let XF=null; const XD={};
+async function xflags(){
+  if(XF)return XF;
+  try{const r=await fetch("data/x/flags.json"); const o=r.ok?await r.json():{}; XF={};
+    for(const id in o){const m={}; o[id].split(",").forEach(s=>{if(s)m[s.replace("*","")]=s.endsWith("*")?2:1}); XF[id]=m}
+  }catch(e){XF={}}
+  return XF;
+}
 async function loadLaw(id){
   if(cache[id])return cache[id];
   const r=await fetch("data/"+id+".json"); if(!r.ok)throw new Error(r.status);
   const d=await r.json(); d.arts=d.items.filter(i=>i[0]==="a");
-  if(XLAW.includes(id)){try{const rx=await fetch("data/"+id+"-x.json"); if(rx.ok)d.x=(await rx.json()).x}catch(e){}}
+  d.xf=(await xflags())[id]||{};
   cache[id]=d; return d;
 }
 
@@ -412,7 +419,7 @@ function lawHTML(d){
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
     const body=segs.map(s=>s[0]===0?`<div class="p"><i>${ROMAN[pi++]||pi}</i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
     const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
-    const xx=d.x&&d.x[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx.r.length?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
+    const xx=d.xf&&d.xf[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx===2?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
     push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
       `<button class="bm" type="button" aria-pressed="${on}" aria-label="書籤"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg></button>`+
       `<button class="more" type="button" aria-label="更多動作"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button></div>`+
@@ -538,16 +545,22 @@ $("#read").addEventListener("click",e=>{
 });
 function xHTML(x,k){
   if(k==="r")return x.r.map(r=>`<div class="xr"><b>民國 ${esc(r[0])} ${esc(r[1])}理由</b><div>${esc(r[2])}</div></div>`).join("")+
-    `<p class="xn">出處：立法院法律系統。民國 59 年以前的立法理由未收錄。</p>`;
+    `<p class="xn">出處：立法院法律系統。民國 59 年以前的立法理由未收錄。</p>`+(x.c?`<p class="xn">${esc(x.c)}</p>`:"");
   const L=x.h.length;
   return x.h.map((v,i)=>{const last=i===L-1;
     const sub=[v[2]&&"民國 "+v[2]+" 公布",v[3]&&(/^\d/.test(v[3])?"民國 "+v[3]+" 施行":v[3])].filter(Boolean).join("・");
     return `<div class="xv"><b>民國 ${esc(v[0])} ${esc(v[1])}</b>${last?` <span class="cur">現行條文</span>`:""}<small>${esc(sub)}</small>`+
       (v[4]?`<div class="xtx">${esc(v[4])}</div>`:"")+`</div>`}).join("")+
-    (L===1?`<p class="xn">本條自制定後未曾修正。</p>`:"")+`<p class="xn">日期為立法院三讀通過日；條文出處：立法院法律系統。</p>`;
+    (L===1?`<p class="xn">本條自${x.h[0][1]==="增訂"?"增訂":x.h[0][1]==="全文修正"?"全文修正":"制定"}後未曾修正。</p>`:"")+(x.c?`<p class="xn">${esc(x.c)}</p>`:"")+
+    `<p class="xn">版本日期為通過日（法律為立法院三讀日，憲法與增修條文為國民大會通過日）；條文與公布、施行日出處：立法院法律系統。未列施行日者，請以全國法規資料庫為準。</p>`;
 }
-function toggleX(btn){
-  const el=btn.closest(".art"), x=cur.x&&cur.x[el.dataset.n]; if(!x)return;
+async function toggleX(btn){
+  const d=cur, el=btn.closest(".art");
+  if(!XD[d.id]){
+    try{const r=await fetch("data/x/"+d.id+".json"); if(!r.ok)throw 0; XD[d.id]=(await r.json()).x}
+    catch(e){toast("目前沒有網路，沿革資料還沒存到手機");return}
+  }
+  const x=XD[d.id][el.dataset.n]; if(!x)return;
   const k=btn.dataset.k, open=btn.getAttribute("aria-expanded")==="true";
   el.querySelectorAll(".xb").forEach(b=>b.setAttribute("aria-expanded","false"));
   const old=el.querySelector(".xp"); if(old)old.remove();
