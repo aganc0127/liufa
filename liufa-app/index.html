@@ -101,6 +101,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .art.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%,35%{background:color-mix(in srgb,var(--law) 14%,transparent)}100%{background:transparent}}
 mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.xt{display:flex;gap:8px;margin:4px 0 0}
+.xb{font-size:13.5px;line-height:1;padding:7px 13px;border-radius:999px;border:1px solid var(--rule);color:var(--sub);font-weight:600}
+.xb:active{background:var(--wash)}
+.xb[aria-expanded="true"]{color:var(--law);border-color:color-mix(in srgb,var(--law) 45%,transparent);background:color-mix(in srgb,var(--law) 9%,transparent)}
+.xp{margin:10px 0 0;padding:12px 14px 4px;border-radius:12px;background:var(--wash);font-size:calc(var(--fs) - 3px);line-height:1.75}
+.xv{position:relative;padding:0 0 12px 16px;border-left:2px solid var(--rule);margin-left:4px}
+.xv:last-of-type{border-left-color:transparent}
+.xv::before{content:"";position:absolute;left:-6px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--law)}
+.xv b{font-weight:700}.xv small{display:block;color:var(--sub);font-size:.88em}
+.xv .xtx{margin:6px 0 0;font-family:var(--serif);white-space:pre-line;color:var(--sub)}
+.xv .cur{color:var(--law);font-weight:700}
+.xr{margin:0 0 12px}.xr b{display:block;font-weight:700;margin-bottom:2px}.xr div{white-space:pre-line;font-family:var(--serif)}
+.xn{margin:0 0 10px;font-size:.85em;color:var(--faint)}
 .endnote{margin:28px 0 0;font-size:12.5px;color:var(--faint);line-height:1.7;text-align:center}
 .endnote a{color:var(--sub)}
 .loading{padding:60px 0;text-align:center;color:var(--sub)}
@@ -227,7 +240,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-5</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-6</p></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
   <div class="fs-row" id="fsRow"></div>
@@ -340,11 +353,13 @@ function applyState(r){
 }
 
 /* ---------- data ---------- */
-const cache={}; let INDEX=[];
+const cache={}; let INDEX=[]; const XLAW=["cv"];
 async function loadLaw(id){
   if(cache[id])return cache[id];
   const r=await fetch("data/"+id+".json"); if(!r.ok)throw new Error(r.status);
-  const d=await r.json(); d.arts=d.items.filter(i=>i[0]==="a"); cache[id]=d; return d;
+  const d=await r.json(); d.arts=d.items.filter(i=>i[0]==="a");
+  if(XLAW.includes(id)){try{const rx=await fetch("data/"+id+"-x.json"); if(rx.ok)d.x=(await rx.json()).x}catch(e){}}
+  cache[id]=d; return d;
 }
 
 /* ---------- tabs ---------- */
@@ -397,10 +412,11 @@ function lawHTML(d){
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
     const body=segs.map(s=>s[0]===0?`<div class="p"><i>${ROMAN[pi++]||pi}</i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
     const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
+    const xx=d.x&&d.x[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx.r.length?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
     push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
       `<button class="bm" type="button" aria-pressed="${on}" aria-label="書籤"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg></button>`+
       `<button class="more" type="button" aria-label="更多動作"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button></div>`+
-      `<div class="ps${np<=1?" one":""}">${body}</div></article>`,36+lines*fs*1.9+segs.length*9,true);
+      `<div class="ps${np<=1?" one":""}">${body}</div>${xt}</article>`,36+lines*fs*1.9+segs.length*9+(xt?38:0),true);
   }
   flush();
   out.push(`<p class="endnote">${esc(d.name)}共 ${d.arts.length} 條，條文依全國法規資料庫，最新異動日期 民國${rocDate(d.date)}。條旨為整理用標題，非條文本身內容。<br><a href="${esc(d.url)}" target="_blank" rel="noopener">在全國法規資料庫查看原文</a></p>`);
@@ -516,9 +532,29 @@ function buildRail(){
 
 /* article actions */
 $("#read").addEventListener("click",e=>{
+  const xb=e.target.closest(".xb"); if(xb&&cur){toggleX(xb);return}
   const b=e.target.closest(".bm,.more"); if(!b||!cur)return; const el=b.closest(".art"); const a=cur.arts[artIdx[el.dataset.n]]; if(!a)return;
   if(b.classList.contains("bm"))toggleBm(cur.id,a[1]); else openArtSheet(a);
 });
+function xHTML(x,k){
+  if(k==="r")return x.r.map(r=>`<div class="xr"><b>民國 ${esc(r[0])} ${esc(r[1])}理由</b><div>${esc(r[2])}</div></div>`).join("")+
+    `<p class="xn">出處：立法院法律系統。民國 59 年以前的立法理由未收錄。</p>`;
+  const L=x.h.length;
+  return x.h.map((v,i)=>{const last=i===L-1;
+    const sub=[v[2]&&"民國 "+v[2]+" 公布",v[3]&&(/^\d/.test(v[3])?"民國 "+v[3]+" 施行":v[3])].filter(Boolean).join("・");
+    return `<div class="xv"><b>民國 ${esc(v[0])} ${esc(v[1])}</b>${last?` <span class="cur">現行條文</span>`:""}<small>${esc(sub)}</small>`+
+      (v[4]?`<div class="xtx">${esc(v[4])}</div>`:"")+`</div>`}).join("")+
+    (L===1?`<p class="xn">本條自制定後未曾修正。</p>`:"")+`<p class="xn">日期為立法院三讀通過日；條文出處：立法院法律系統。</p>`;
+}
+function toggleX(btn){
+  const el=btn.closest(".art"), x=cur.x&&cur.x[el.dataset.n]; if(!x)return;
+  const k=btn.dataset.k, open=btn.getAttribute("aria-expanded")==="true";
+  el.querySelectorAll(".xb").forEach(b=>b.setAttribute("aria-expanded","false"));
+  const old=el.querySelector(".xp"); if(old)old.remove();
+  if(open)return;
+  btn.setAttribute("aria-expanded","true");
+  const p=document.createElement("div"); p.className="xp"; p.innerHTML=xHTML(x,k); el.appendChild(p);
+}
 function toggleBm(l,n){
   const i=S.bm.findIndex(b=>b.l===l&&b.n===n);
   if(i>=0){S.bm.splice(i,1);toast("已移除書籤")}else{S.bm.unshift({l,n,at:Date.now()});toast("已加入書籤")}
