@@ -1,6 +1,6 @@
 /* 小六法 離線快取
    每次更新條文時把 VERSION 改掉：手機會在背景下載新版，下載好後 App 會跳出「條文已更新」提示。 */
-const VERSION = "liufa-20261201-2";
+const VERSION = "liufa-20261201-3";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "data/aa.json", "data/ae.json", "data/al.json", "data/apa.json", "data/apl.json", "data/cn.json", "data/cna.json", "data/co.json", "data/cp.json", "data/cr.json", "data/cv.json", "data/index.json", "data/sc.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))));

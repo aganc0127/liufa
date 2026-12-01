@@ -27,7 +27,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 40px)}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--law);outline-offset:2px;border-radius:6px}
@@ -35,7 +35,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 /* top bar: law tabs */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:flex-end;gap:2px;
   padding:env(safe-area-inset-top) 6px 0 4px;height:calc(var(--top) + env(safe-area-inset-top));
-  background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  background:var(--paper);
   border-bottom:1px solid var(--rule)}
 .strip{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;height:100%;padding-left:6px;
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
@@ -58,7 +58,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .empty{padding:90px 10px;text-align:center;color:var(--sub);line-height:1.8}
 .empty button{margin-top:14px;height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:700}
 .crumb{position:sticky;top:calc(var(--top) + env(safe-area-inset-top));z-index:19;padding:7px 46px 7px 16px;font-size:12.5px;color:var(--sub);
-  background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  background:var(--paper);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid transparent;min-height:31px}
 .crumb.on{border-bottom-color:var(--rule)}
 
@@ -75,7 +75,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .hd.l3 span,.hd.l4 span,.hd.l5 span{border:0;padding:0}
 .hd.l4{padding-left:12px}.hd.l5{padding-left:24px}
 
-.art{padding:16px 0 18px;border-bottom:1px solid var(--rule);scroll-margin-top:calc(var(--top) + 40px)}
+.blk{content-visibility:auto}
+.art{padding:16px 0 18px;border-bottom:1px solid var(--rule);scroll-margin-top:calc(var(--top) + env(safe-area-inset-top) + 38px)}
 .ah{display:grid;grid-template-columns:1fr auto auto;align-items:start;gap:0 4px;margin-bottom:10px}
 .hl{line-height:1.45;font-size:calc(var(--fs) + 1px)}
 .no{font-weight:800;white-space:nowrap;letter-spacing:.02em;margin-right:.55em}
@@ -140,7 +141,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 
 /* bottom tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:space-around;height:calc(var(--tabs) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
-  background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--rule)}
+  background:var(--paper);border-top:1px solid var(--rule)}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--faint);font-weight:600}
 .tabs button[aria-current="page"]{color:var(--ink)}
 .tabs button[aria-current="page"] svg{color:var(--law)}
@@ -381,21 +382,26 @@ function showEmpty(){
 }
 
 /* ---------- reading view ---------- */
-const panes={}; let cur=null, arts=[], artIdx={}, heads=[], tops=[], headTops=[], tab="read", readY=0;
+const panes={}; let paneOrder=[]; let cur=null, arts=[], artIdx={}, heads=[], tops=[], headTops=[], tab="read", readY=0;
 function lawHTML(d){
-  const out=[];
+  const out=[], fs=S.fs||18, cpl=Math.max(10,Math.floor((Math.min(window.innerWidth,760)-90)/fs));
+  let blk=[], h=0, cnt=0;
+  const flush=()=>{if(!blk.length)return;out.push(`<section class="blk" style="contain-intrinsic-size:auto ${Math.round(h)}px">${blk.join("")}</section>`);blk=[];h=0;cnt=0};
+  const push=(html,est,isArt)=>{blk.push(html);h+=est;if(isArt&&++cnt>=25)flush()};
   if(d.pre)out.push(`<div class="pre"><b>前言</b>${esc(d.pre.replace(/\s+/g,""))}</div>`);
   for(const it of d.items){
-    if(it[0]==="h"){out.push(`<h2 class="hd l${it[2]}"><span>${esc(tidyHead(it[1]))}</span></h2>`);continue;}
+    if(it[0]==="h"){push(`<h2 class="hd l${it[2]}"><span>${esc(tidyHead(it[1]))}</span></h2>`,it[2]<3?fs*3.6:fs*2.6);continue;}
     const [,n,t,segs]=it, on=S.bm.some(b=>b.l===d.id&&b.n===n);
-    if(isDel(it)){out.push(`<article class="art del" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">（刪除）</span></span></div></article>`);continue;}
+    if(isDel(it)){push(`<article class="art del" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">（刪除）</span></span></div></article>`,fs*2.6,true);continue;}
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
     const body=segs.map(s=>s[0]===0?`<div class="p"><i>${ROMAN[pi++]||pi}</i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
-    out.push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
+    const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
+    push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
       `<button class="bm" type="button" aria-pressed="${on}" aria-label="書籤"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg></button>`+
       `<button class="more" type="button" aria-label="更多動作"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button></div>`+
-      `<div class="ps${np<=1?" one":""}">${body}</div></article>`);
+      `<div class="ps${np<=1?" one":""}">${body}</div></article>`,36+lines*fs*1.9+segs.length*9,true);
   }
+  flush();
   out.push(`<p class="endnote">${esc(d.name)}共 ${d.arts.length} 條，條文依全國法規資料庫，最新異動日期 民國${rocDate(d.date)}。條旨為整理用標題，非條文本身內容。<br><a href="${esc(d.url)}" target="_blank" rel="noopener">在全國法規資料庫查看原文</a></p>`);
   return out.join("");
 }
@@ -403,30 +409,34 @@ function paneFor(d){
   if(panes[d.id])return panes[d.id];
   const el=document.createElement("div"); el.className="pane"; el.dataset.id=d.id; el.innerHTML=lawHTML(d); el.hidden=true;
   $("#read").appendChild(el);
-  const a=[...el.querySelectorAll(".art")], idx={}; a.forEach((x,i)=>idx[x.dataset.n]=i);
-  const hs=[], stack=[];
-  el.querySelectorAll(".hd").forEach(h=>{const lv=+h.className.match(/l(\d)/)[1];
-    while(stack.length&&stack[stack.length-1].lv>=lv)stack.pop();
-    stack.push({lv,t:h.textContent.replace(/　/," ")}); hs.push({el:h,path:stack.map(s=>s.t).join("  ›  ")});});
-  return panes[d.id]={el,arts:a,artIdx:idx,heads:hs};
+  const a=[], idx={}, hs=[], stack=[], ah=[];
+  el.querySelectorAll(".hd,.art").forEach(x=>{
+    if(x.classList.contains("hd")){const lv=+x.className.match(/l(\d)/)[1];
+      while(stack.length&&stack[stack.length-1].lv>=lv)stack.pop();
+      stack.push({lv,t:x.textContent.replace(/　/," ")}); hs.push({el:x,path:stack.map(s=>s.t).join("  ›  ")});}
+    else{idx[x.dataset.n]=a.length; a.push(x); ah.push(hs.length-1)}
+  });
+  return panes[d.id]={el,arts:a,artIdx:idx,heads:hs,artHead:ah};
 }
-function measure(){
-  const y=window.scrollY;
-  tops=arts.map(el=>el.getBoundingClientRect().top+y);
-  headTops=heads.map(h=>h.el.getBoundingClientRect().top+y);
-}
+function measure(){}
+let lastVis=0, artHead=[];
 function topOffset(){return $("#top").offsetHeight+$("#crumb").offsetHeight+4}
 function firstVisible(){
-  const y=window.scrollY+topOffset(); let lo=0,hi=tops.length-1,ans=0;
-  while(lo<=hi){const m=(lo+hi)>>1; if(tops[m]<=y+8){ans=m;lo=m+1}else hi=m-1}
-  return ans;
+  if(!arts.length)return 0;
+  const x=Math.min(window.innerWidth-70,150), y0=topOffset()+6;
+  for(const dy of [0,30,70,140,240]){
+    const el=document.elementFromPoint(x,y0+dy); if(!el||!el.closest)continue;
+    const a=el.closest(".art"); if(a){const i=artIdx[a.dataset.n]; if(i!=null&&arts[i]===a)return lastVis=i}
+    let h=el.closest(".hd"); if(h){let n=h.nextElementSibling; while(n&&!(n.classList&&n.classList.contains("art")))n=n.nextElementSibling;
+      if(n){const i=artIdx[n.dataset.n]; if(i!=null&&arts[i]===n)return lastVis=i}}
+  }
+  return Math.min(lastVis,arts.length-1);
 }
 let ticking=false;
 function onScroll(){
   if(tab!=="read"||ticking||!cur)return; ticking=true;
   requestAnimationFrame(()=>{ticking=false; if(!cur)return;
-    const y=window.scrollY+topOffset()+2; let hi=-1;
-    for(let i=0;i<headTops.length;i++){if(headTops[i]<=y)hi=i;else break}
+    const hi=window.scrollY<4?-1:artHead[firstVisible()];
     const c=$("#crumb"); c.innerHTML=`<b>${esc(cur.name)}</b>${hi>=0?"  ›  "+esc(heads[hi].path):""}`; c.classList.toggle("on",window.scrollY>4);
     savePosSoon();
   });
@@ -442,7 +452,8 @@ function savePosSoon(){clearTimeout(posT);posT=setTimeout(flushPos,500)}
 
 function jumpTo(n,flash){
   const i=artIdx[n]; if(i==null)return false;
-  window.scrollTo(0,Math.max(0,tops[i]-topOffset()+2));
+  lastVis=i; arts[i].scrollIntoView({block:"start"});
+  requestAnimationFrame(()=>{if(arts[i])arts[i].scrollIntoView({block:"start"})});
   if(flash){const el=arts[i];el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
   return true;
 }
@@ -459,7 +470,9 @@ async function openLaw(id,n,flash,quiet){
   if(S.active!==id)return; // switched again while loading
   const p=paneFor(d);
   Object.values(panes).forEach(x=>x.el.hidden=x!==p);
-  cur=d; arts=p.arts; artIdx=p.artIdx; heads=p.heads;
+  cur=d; arts=p.arts; artIdx=p.artIdx; heads=p.heads; artHead=p.artHead; lastVis=0;
+  paneOrder=paneOrder.filter(x=>x!==id); paneOrder.push(id);
+  while(paneOrder.length>3){const old=paneOrder.shift(); if(panes[old]){panes[old].el.remove();delete panes[old]}}
   document.documentElement.style.setProperty("--law",BYID[id].c);
   document.title=BYID[id].short+"｜小六法";
   if(tab!=="read")showTab("read",true);
@@ -488,7 +501,7 @@ function buildRail(){
   const rail=$("#rail"), bub=$("#bubble"); let on=false;
   const at=e=>{const r=rail.getBoundingClientRect(); let f=(e.clientY-r.top)/r.height; f=Math.max(0,Math.min(1,f));
     const i=Math.round(f*(arts.length-1)), el=arts[i]; if(!el)return;
-    window.scrollTo(0,Math.max(0,tops[i]-topOffset()+2));
+    lastVis=i; el.scrollIntoView({block:"start"});
     const t=el.querySelector(".tt");
     bub.innerHTML=`第 ${esc(el.dataset.n)} 條<small>${esc(t&&!el.classList.contains("del")?t.textContent:"（刪除）")}</small>`;
     bub.style.top=Math.max(r.top+20,Math.min(r.bottom-20,e.clientY))+"px"; bub.hidden=false;};
