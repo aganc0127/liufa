@@ -498,16 +498,19 @@ function buildRail(){
   rail.innerHTML=parts.join("");
 }
 (function(){
-  const rail=$("#rail"), bub=$("#bubble"); let on=false;
+  const rail=$("#rail"), bub=$("#bubble"); let on=false, want=-1, shown=-1, lastJump=0, timer=0;
+  /* 拖曳時泡泡即時跟手，條文最多每 0.2 秒捲一次，放開時再精準定位，避免手機一次排版太多條文 */
+  const jump=()=>{timer=0; if(want<0||want===shown||!arts[want])return; shown=want; lastJump=Date.now(); lastVis=want; arts[want].scrollIntoView({block:"start"})};
   const at=e=>{const r=rail.getBoundingClientRect(); let f=(e.clientY-r.top)/r.height; f=Math.max(0,Math.min(1,f));
-    const i=Math.round(f*(arts.length-1)), el=arts[i]; if(!el)return;
-    lastVis=i; el.scrollIntoView({block:"start"});
-    const t=el.querySelector(".tt");
-    bub.innerHTML=`第 ${esc(el.dataset.n)} 條<small>${esc(t&&!el.classList.contains("del")?t.textContent:"（刪除）")}</small>`;
-    bub.style.top=Math.max(r.top+20,Math.min(r.bottom-20,e.clientY))+"px"; bub.hidden=false;};
-  rail.addEventListener("pointerdown",e=>{if(!arts.length)return;on=true;rail.setPointerCapture(e.pointerId);rail.classList.add("drag");at(e);e.preventDefault()});
+    const i=Math.round(f*(arts.length-1)); if(!arts[i]||!cur)return;
+    if(i!==want){want=i; const a=cur.arts[i];
+      bub.innerHTML=`第 ${esc(a[1])} 條<small>${esc(isDel(a)?"（刪除）":a[2])}</small>`;}
+    bub.style.top=Math.max(r.top+20,Math.min(r.bottom-20,e.clientY))+"px"; bub.hidden=false;
+    if(!timer){const wait=Math.max(0,200-(Date.now()-lastJump)); timer=setTimeout(jump,wait)}};
+  rail.addEventListener("pointerdown",e=>{if(!arts.length)return;on=true;shown=-1;want=-1;rail.setPointerCapture(e.pointerId);rail.classList.add("drag");at(e);e.preventDefault()});
   rail.addEventListener("pointermove",e=>{if(on)at(e)});
-  const end=()=>{if(!on)return;on=false;rail.classList.remove("drag");bub.hidden=true;onScroll()};
+  const end=()=>{if(!on)return;on=false;rail.classList.remove("drag");bub.hidden=true;clearTimeout(timer);timer=0;
+    if(want>=0&&arts[want]){lastVis=want;arts[want].scrollIntoView({block:"start"});requestAnimationFrame(()=>{if(arts[want])arts[want].scrollIntoView({block:"start"});onScroll()})}};
   rail.addEventListener("pointerup",end);rail.addEventListener("pointercancel",end);
 })();
 
