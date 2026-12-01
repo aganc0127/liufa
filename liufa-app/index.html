@@ -89,6 +89,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .p{display:grid;grid-template-columns:30px 1fr;margin:0 0 10px}
 .ps.one .p{grid-template-columns:1fr}
 .ps.one .p i{display:none}
+.p i .an{display:none}html.arab .p i .rn{display:none}html.arab .p i .an{display:inline}
+.pn-seg{margin:4px 0 6px}
 .p i{font-style:normal;font-family:var(--serif);color:var(--sub);font-size:calc(var(--fs) - 3px);padding-top:.25em;letter-spacing:-.02em}
 .p p{margin:0}
 .k{margin:0 0 6px 30px;padding-left:2.1em;text-indent:-2.1em}
@@ -240,11 +242,13 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-7</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-1</p></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
   <div class="fs-row" id="fsRow"></div>
   <p class="fs-demo" id="fsDemo">因故意或過失，不法侵害他人之權利者，負損害賠償責任。</p>
+  <div class="sh-t">項次標示</div>
+  <div class="seg pn-seg" id="pnSeg" role="group" aria-label="項次標示"><button type="button" data-v="r" aria-pressed="true">I II III　羅馬數字</button><button type="button" data-v="a" aria-pressed="false">1 2 3　阿拉伯數字</button></div>
 </div>
 <div class="install upd" id="update" hidden role="status" aria-live="polite">
   <img src="icon-192.png" alt="">
@@ -300,6 +304,7 @@ function cleanState(x){
   if(FS.some(f=>f.v===x.fs))o.fs=x.fs;
   if(typeof x.q==="string")o.q=x.q.slice(0,60);
   if(x.scope==="all")o.scope="all";
+  if(x.pn==="a")o.pn="a";
   if(Array.isArray(x.bm))o.bm=x.bm.filter(b=>b&&BYID[b.l]&&/^\d+(-\d+)?$/.test(String(b.n))).map(b=>({l:b.l,n:String(b.n),at:+b.at||0})).slice(0,500);
   if(typeof x.t==="number")o.t=x.t;
   return o;
@@ -345,7 +350,7 @@ async function cloudSync(){
 function applyState(r){
   applying=true; S=r;
   try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
-  setFs(S.fs,true); $("#q").value=S.q; scopeAll=S.scope==="all";
+  setFs(S.fs,true); setPn(S.pn,true); $("#q").value=S.q; scopeAll=S.scope==="all";
   for(const id in panes){if(!S.tabs.includes(id)){panes[id].el.remove();delete panes[id]}}
   renderTabs();
   const v=S.view;
@@ -417,7 +422,7 @@ function lawHTML(d){
     const [,n,t,segs]=it, on=S.bm.some(b=>b.l===d.id&&b.n===n);
     if(isDel(it)){push(`<article class="art del" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">（刪除）</span></span></div></article>`,fs*2.6,true);continue;}
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
-    const body=segs.map(s=>s[0]===0?`<div class="p"><i>${ROMAN[pi++]||pi}</i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
+    const body=segs.map(s=>s[0]===0?`<div class="p"><i><span class="rn">${ROMAN[pi]||pi+1}</span><span class="an">${++pi}</span></i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
     const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
     const xx=d.xf&&d.xf[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx===2?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
     push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
@@ -641,6 +646,10 @@ function setFs(v,keep){document.documentElement.style.setProperty("--fs",v+"px")
   $("#fsRow").innerHTML=FS.map(f=>`<button type="button" data-v="${f.v}" aria-pressed="${f.v===v}" style="font-size:${f.v}px">${f.k}</button>`).join("");
   $("#fsDemo").style.fontSize=v+"px";
   if(!keep){S.fs=v;save();if(arts.length){const n=arts[firstVisible()].dataset.n;requestAnimationFrame(()=>{measure();jumpTo(n);buildRail()})}}}
+function setPn(v,keep){v=v==="a"?"a":"r";document.documentElement.classList.toggle("arab",v==="a");
+  $("#pnSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+  if(!keep){S.pn=v;save()}}
+$("#pnSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setPn(b.dataset.v)});
 $("#fontBtn").addEventListener("click",()=>openSheet("#fontSheet"));
 $("#fsRow").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setFs(+b.dataset.v)});
 
@@ -723,7 +732,7 @@ window.addEventListener("scroll",onScroll,{passive:true});
 let rz=0; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!arts.length)return;measure();buildRail()},150)});
 
 /* boot: reopen exactly what was on screen last time */
-setFs(S.fs,true); $("#q").value=S.q;
+setFs(S.fs,true); setPn(S.pn,true); $("#q").value=S.q;
 fetch("data/index.json").then(r=>r.json()).then(x=>{INDEX=x}).catch(()=>{});
 renderTabs();
 const hm=location.hash.match(/^#([a-z]+)(?:-([\d-]+))?$/);
