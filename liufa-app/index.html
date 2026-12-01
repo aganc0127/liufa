@@ -153,6 +153,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
   padding:8px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;
   box-shadow:0 -8px 30px rgba(0,0,0,.12)}
 .sheet.on{transform:none}
+.ver{margin:14px 6px 0;font-size:12px;color:var(--faint)}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--rule);margin:2px auto 10px}
 .sh-t{font-weight:800;font-size:17px;margin:2px 2px 4px}
 .sh-s{font-size:13px;color:var(--sub);margin:0 2px 10px;line-height:1.6}
@@ -226,7 +227,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.01-5</p></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
   <div class="fs-row" id="fsRow"></div>
@@ -498,19 +499,18 @@ function buildRail(){
   rail.innerHTML=parts.join("");
 }
 (function(){
-  const rail=$("#rail"), bub=$("#bubble"); let on=false, want=-1, shown=-1, lastJump=0, timer=0;
-  /* 拖曳時泡泡即時跟手，條文最多每 0.2 秒捲一次，放開時再精準定位，避免手機一次排版太多條文 */
-  const jump=()=>{timer=0; if(want<0||want===shown||!arts[want])return; shown=want; lastJump=Date.now(); lastVis=want; arts[want].scrollIntoView({block:"start"})};
+  const rail=$("#rail"), bub=$("#bubble"); let on=false, want=-1;
+  /* 拖曳時只移動泡泡、條文不動；放開手指才跳過去，手機一次只排版一個位置 */
   const at=e=>{const r=rail.getBoundingClientRect(); let f=(e.clientY-r.top)/r.height; f=Math.max(0,Math.min(1,f));
-    const i=Math.round(f*(arts.length-1)); if(!arts[i]||!cur)return;
+    const i=Math.round(f*(arts.length-1)); if(!cur||!cur.arts[i])return;
     if(i!==want){want=i; const a=cur.arts[i];
       bub.innerHTML=`第 ${esc(a[1])} 條<small>${esc(isDel(a)?"（刪除）":a[2])}</small>`;}
-    bub.style.top=Math.max(r.top+20,Math.min(r.bottom-20,e.clientY))+"px"; bub.hidden=false;
-    if(!timer){const wait=Math.max(0,200-(Date.now()-lastJump)); timer=setTimeout(jump,wait)}};
-  rail.addEventListener("pointerdown",e=>{if(!arts.length)return;on=true;shown=-1;want=-1;rail.setPointerCapture(e.pointerId);rail.classList.add("drag");at(e);e.preventDefault()});
+    bub.style.top=Math.max(r.top+20,Math.min(r.bottom-20,e.clientY))+"px"; bub.hidden=false;};
+  rail.addEventListener("pointerdown",e=>{if(!arts.length)return;on=true;want=-1;rail.setPointerCapture(e.pointerId);rail.classList.add("drag");at(e);e.preventDefault()});
   rail.addEventListener("pointermove",e=>{if(on)at(e)});
-  const end=()=>{if(!on)return;on=false;rail.classList.remove("drag");bub.hidden=true;clearTimeout(timer);timer=0;
-    if(want>=0&&arts[want]){lastVis=want;arts[want].scrollIntoView({block:"start"});requestAnimationFrame(()=>{if(arts[want])arts[want].scrollIntoView({block:"start"});onScroll()})}};
+  const end=e=>{if(!on)return;on=false;rail.classList.remove("drag");bub.hidden=true;
+    if(e&&e.type==="pointercancel")return;
+    if(want>=0&&arts[want]){const i=want;lastVis=i;arts[i].scrollIntoView({block:"start"});requestAnimationFrame(()=>{if(arts[i])arts[i].scrollIntoView({block:"start"});onScroll()})}};
   rail.addEventListener("pointerup",end);rail.addEventListener("pointercancel",end);
 })();
 
