@@ -266,7 +266,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-4</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-5</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -294,16 +294,26 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 const LAWS=[
  {id:"cn",seal:"憲",short:"憲法",grp:"憲法",c:"#3B4A8C"},
  {id:"cna",seal:"增",short:"增修條文",grp:"憲法",c:"#3B4A8C"},
- {id:"cv",seal:"民",short:"民法",grp:"民事・刑事",c:"#0F6E56"},
- {id:"cr",seal:"刑",short:"刑法",grp:"民事・刑事",c:"#993C1D"},
- {id:"cp",seal:"訴",short:"刑訴",grp:"民事・刑事",c:"#7A2E4E"},
- {id:"co",seal:"公",short:"公司法",grp:"商事",c:"#854F0B"},
+ {id:"cca",seal:"審",short:"憲訴法",grp:"憲法",c:"#3B4A8C"},
  {id:"apa",seal:"程",short:"行政程序法",grp:"行政法",c:"#185FA5"},
  {id:"apl",seal:"罰",short:"行政罰法",grp:"行政法",c:"#185FA5"},
  {id:"aa",seal:"願",short:"訴願法",grp:"行政法",c:"#185FA5"},
  {id:"al",seal:"行",short:"行政訴訟法",grp:"行政法",c:"#185FA5"},
  {id:"sc",seal:"賠",short:"國賠法",grp:"行政法",c:"#185FA5"},
- {id:"ae",seal:"執",short:"行政執行法",grp:"行政法",c:"#185FA5"}
+ {id:"ae",seal:"執",short:"行政執行法",grp:"行政法",c:"#185FA5"},
+ {id:"lg",seal:"地",short:"地制法",grp:"行政法",c:"#185FA5"},
+ {id:"cv",seal:"民",short:"民法",grp:"民法",c:"#0F6E56"},
+ {id:"cpl",seal:"訟",short:"民訴",grp:"民事程序法",c:"#0B6274"},
+ {id:"fam",seal:"家",short:"家事法",grp:"民事程序法",c:"#0B6274"},
+ {id:"enf",seal:"強",short:"強執法",grp:"民事程序法",c:"#0B6274"},
+ {id:"cr",seal:"刑",short:"刑法",grp:"刑法",c:"#993C1D"},
+ {id:"cp",seal:"訴",short:"刑訴",grp:"刑事訴訟法",c:"#7A2E4E"},
+ {id:"co",seal:"公",short:"公司法",grp:"商事法",c:"#854F0B"},
+ {id:"bil",seal:"票",short:"票據法",grp:"商事法",c:"#854F0B"},
+ {id:"ins",seal:"保",short:"保險法",grp:"商事法",c:"#854F0B"},
+ {id:"sea",seal:"證",short:"證交法",grp:"商事法",c:"#854F0B"},
+ {id:"pil",seal:"涉",short:"涉外法",grp:"國際私法",c:"#A32D2D"},
+ {id:"lwy",seal:"律",short:"律師法",grp:"律師倫理",c:"#4A4A45"}
 ];
 const BYID=Object.fromEntries(LAWS.map(l=>[l.id,l]));
 const MAPHUB="https://claude.ai/artifact/YWcXBpbRqUB69HEKRh8eLa#m-";
