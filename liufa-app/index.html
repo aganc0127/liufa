@@ -266,7 +266,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-3</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-4</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -312,7 +312,7 @@ const FS=[{k:"小",v:16},{k:"中",v:18},{k:"大",v:20},{k:"特大",v:23}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rocDate=d=>d&&d.length===8?`${+d.slice(0,4)-1911}.${d.slice(4,6)}.${d.slice(6)}`:"";
-const tidyHead=h=>h.replace(/^第\s*(\S+?)\s*(編|章|節|款|目)\s*/,"第$1$2　");
+const tidyHead=h=>h.replace(/^第\s*(\S+?)\s*(編|章|節|款|目)(之\s*\S+?)?\s+/,(m,a,b,c)=>"第"+a+b+(c?c.replace(/\s/g,""):"")+"　");
 const plain=a=>a[3].map(s=>s[1]).join("\n");
 const isDel=a=>a[3].length===1&&/^（?刪除）?$/.test(a[3][0][1]);
 
@@ -436,7 +436,7 @@ function showEmpty(){
 
 /* ---------- reading view ---------- */
 const panes={}; let paneOrder=[]; let cur=null, arts=[], artIdx={}, heads=[], tops=[], headTops=[], tab="read", readY=0;
-const TOC_LAWS=["cv"];
+const hasToc=d=>!!d&&tocOf(d).length>1;
 const CNUM={"零":0,"〇":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
 function cnN(t){let n=0,m;t=t.trim();for(const [u,v] of [["百",100],["十",10]]){const i=t.indexOf(u);if(i>=0){n+=(i?CNUM[t[i-1]]:1)*v;t=t.slice(i+1)}}if(t)n+=CNUM[t[t.length-1]]||0;return n}
 function headParts(raw){const m=raw.match(/^第\s*(\S+?)\s*(編|章|節|款|目)(?:之\s*(\S+?))?\s+(.*)$/);
@@ -455,7 +455,7 @@ function tocOf(d){
 }
 const rng=nd=>nd.first==null?"":nd.first===nd.last?nd.first:nd.first+"–"+nd.last;
 function tocHTML(d){
-  if(!TOC_LAWS.includes(d.id))return "";
+  if(!hasToc(d))return "";
   const T=tocOf(d), top=T.filter(n=>n.lv===1), ch=T.filter(n=>n.lv===2);
   if(ch.length<2)return "";
   const live=n=>!/^[（(]?刪除[）)]?$/.test(n.name);
@@ -472,7 +472,7 @@ function jumpHead(i){
   if(n&&artIdx[n.dataset.n]!=null)lastVis=artIdx[n.dataset.n];
 }
 function openToc(){
-  if(!cur||!TOC_LAWS.includes(cur.id))return;
+  if(!cur||!hasToc(cur))return;
   const T=tocOf(cur); if(!T.length)return;
   const hi=window.scrollY<4?-1:artHead[firstVisible()];
   const here=new Set(); for(let k=hi;k>=0;k=T[k].parent)here.add(k);
@@ -540,7 +540,7 @@ function onScroll(){
   if(tab!=="read"||ticking||!cur)return; ticking=true;
   requestAnimationFrame(()=>{ticking=false; if(!cur)return;
     const hi=window.scrollY<4?-1:artHead[firstVisible()];
-    const c=$("#crumb"); c.innerHTML=`<b>${esc(cur.name)}</b>${hi>=0?"  ›  "+esc(heads[hi].path):""}`; c.classList.toggle("on",window.scrollY>4); c.classList.toggle("tap",TOC_LAWS.includes(cur.id));
+    const c=$("#crumb"); c.innerHTML=`<b>${esc(cur.name)}</b>${hi>=0?"  ›  "+esc(heads[hi].path):""}`; c.classList.toggle("on",window.scrollY>4); c.classList.toggle("tap",hasToc(cur));
     savePosSoon();
   });
 }
