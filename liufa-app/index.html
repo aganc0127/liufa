@@ -226,10 +226,9 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:900px){.rail{right:max(0px,calc(50% - 440px))}}
 /* notes & highlights */
-.ah{grid-template-columns:1fr auto auto auto}
-.ah .nb{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--faint)}
-.ah .nb[aria-pressed="true"]{color:var(--law)}
-.ah .nb:active{background:var(--wash)}
+.xt .nb{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;line-height:1;padding:6px 13px 6px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--sub);font-weight:600}
+.xt .nb:active{background:var(--wash)}
+.xt .nb[aria-pressed="true"]{color:var(--law);border-color:color-mix(in srgb,var(--law) 45%,transparent)}
 mark.h{color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 mark.y,.cb .y{background:#FFE36E}mark.g,.cb .g{background:#B5EBA8}mark.p,.cb .p{background:#FFC2D6}mark.b,.cb .b{background:#B7DDFF}
 @media (prefers-color-scheme:dark){mark.h{color:#15181C}}
@@ -318,7 +317,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-1</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-2</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -688,9 +687,9 @@ function lawHTML(d){
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
     const body=segs.map((s,si)=>s[0]===0?`<div class="p"><i><span class="rn">${ROMAN[pi]||pi+1}</span><span class="an">${++pi}</span></i><p class="sg" data-i="${si}">${segHTML(s[1],by[si])}</p></div>`:`<div class="k sg${s[0]===2?" m":""}" data-i="${si}">${segHTML(s[1],by[si])}</div>`).join("");
     const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
-    const xx=d.xf&&d.xf[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx===2?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
+    const xx=d.xf&&d.xf[n], xt=`<div class="xt">`+(xx?`<button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx===2?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:""):"")+
+      `<button class="nb" type="button" aria-pressed="${!!note}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>筆記</button></div>`;
     push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
-      `<button class="nb" type="button" aria-pressed="${!!note}" aria-label="筆記"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>`+
       `<button class="bm" type="button" aria-pressed="${on}" aria-label="書籤"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg></button>`+
       `<button class="more" type="button" aria-label="更多動作"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button></div>`+
       `<div class="ps${np<=1?" one":""}">${body}</div>${note?`<div class="nt">${ntHTML(note)}</div>`:""}${xt}</article>`,36+lines*fs*1.9+segs.length*9+(xt?38:0)+(note?Math.ceil(note.x.length/cpl)*fs*1.8+40:0),true);

@@ -1,6 +1,6 @@
 /* 小六法 離線快取
    每次更新條文時把 VERSION 改掉：手機會在背景下載新版，下載好後 App 會跳出「條文已更新」提示。 */
-const VERSION = "liufa-20261205-1";
+const VERSION = "liufa-20261205-2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fb.js", "wake.mp4", "data/aa.json", "data/ae.json", "data/al.json", "data/apa.json", "data/apl.json", "data/cn.json", "data/cna.json", "data/co.json", "data/cp.json", "data/cr.json", "data/cv.json", "data/index.json", "data/x/flags.json", "data/x/cv.json", "data/x/cn.json", "data/x/cna.json", "data/x/cp.json", "data/x/cr.json", "data/x/co.json", "data/x/apa.json", "data/x/apl.json", "data/x/aa.json", "data/x/al.json", "data/x/sc.json", "data/x/ae.json", "data/x/cca.json", "data/x/lg.json", "data/x/cpl.json", "data/x/fam.json", "data/x/enf.json", "data/x/bil.json", "data/x/ins.json", "data/x/sea.json", "data/x/pil.json", "data/x/lwy.json", "data/sc.json", "data/cca.json", "data/lg.json", "data/cpl.json", "data/fam.json", "data/enf.json", "data/bil.json", "data/ins.json", "data/sea.json", "data/pil.json", "data/lwy.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))));
