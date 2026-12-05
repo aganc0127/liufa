@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小六法">
 <title>小六法</title>
+<script>try{var th=JSON.parse(localStorage.getItem("lawview-theme"));if(th==="light"||th==="dark")document.documentElement.dataset.theme=th}catch(e){}</script>
 <style>
 :root{
   --paper:#FBFAF8;--sheet:#FFFFFF;--ink:#1B1F27;--sub:#6A707C;--faint:#9AA0AA;--rule:#E4E2DD;--wash:#F1EFEA;
@@ -23,8 +24,10 @@
   --top:52px;--tabs:58px;
 }
 @media (prefers-color-scheme:dark){
-  :root{--paper:#14171B;--sheet:#1C2026;--ink:#E9E7E2;--sub:#A3A8B1;--faint:#727883;--rule:#2C3138;--wash:#20252C;--seal:#E2675E}
+  :root:not([data-theme="light"]){--paper:#14171B;--sheet:#1C2026;--ink:#E9E7E2;--sub:#A3A8B1;--faint:#727883;--rule:#2C3138;--wash:#20252C;--seal:#E2675E;color-scheme:dark}
 }
+:root[data-theme="dark"]{--paper:#14171B;--sheet:#1C2026;--ink:#E9E7E2;--sub:#A3A8B1;--faint:#727883;--rule:#2C3138;--wash:#20252C;--seal:#E2675E;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -231,7 +234,8 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 .xt .nb[aria-pressed="true"]{color:var(--law);border-color:color-mix(in srgb,var(--law) 45%,transparent)}
 mark.h{color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 mark.y,.cb .y{background:#FFE36E}mark.g,.cb .g{background:#B5EBA8}mark.p,.cb .p{background:#FFC2D6}mark.b,.cb .b{background:#B7DDFF}
-@media (prefers-color-scheme:dark){mark.h{color:#15181C}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) mark.h{color:#15181C}}
+:root[data-theme="dark"] mark.h{color:#15181C}
 mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 .nt{margin:10px 0 0;padding:10px 12px;border-radius:10px;border-left:3px solid var(--law);background:color-mix(in srgb,var(--law) 7%,var(--paper));
   font-size:calc(var(--fs) - 2px);line-height:1.75;white-space:pre-wrap;word-break:break-word;cursor:text}
@@ -317,7 +321,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-2</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-3</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -325,6 +329,8 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
   <p class="fs-demo" id="fsDemo">因故意或過失，不法侵害他人之權利者，負損害賠償責任。</p>
   <div class="sh-t">項次標示</div>
   <div class="seg pn-seg" id="pnSeg" role="group" aria-label="項次標示"><button type="button" data-v="r" aria-pressed="true">I II III　羅馬數字</button><button type="button" data-v="a" aria-pressed="false">1 2 3　阿拉伯數字</button></div>
+  <div class="sh-t gap">外觀</div>
+  <div class="seg" id="thSeg" role="group" aria-label="外觀"><button type="button" data-v="auto" aria-pressed="true">跟隨系統</button><button type="button" data-v="light" aria-pressed="false">淺色</button><button type="button" data-v="dark" aria-pressed="false">深色</button></div>
   <div class="sh-t gap">螢幕</div>
   <button class="sw" type="button" role="switch" id="wakeSw" aria-checked="false"><span>螢幕常亮<small id="wakeNote">讀條文時螢幕不會自動變暗、上鎖。</small></span><i></i></button>
   <div class="sh-t gap">雲端同步</div>
@@ -546,6 +552,20 @@ async function cloudStart(){
   let was=false; try{was=localStorage.getItem("lawview-fb")==="1"}catch(e){}
   if(FB&&was){try{await fbLoad()}catch(e){}}
 }
+
+/* ---------- 外觀：跟隨系統／淺色／深色（只記在這台裝置） ---------- */
+const mqDark=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function setTheme(v,keep){
+  v=v==="light"||v==="dark"?v:"auto";
+  if(v==="auto")delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=v;
+  const dark=v==="dark"||(v==="auto"&&mqDark&&mqDark.matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute("media");m.setAttribute("content",dark?"#14171B":"#FBFAF8")});
+  $("#thSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+  if(!keep)try{localStorage.setItem("lawview-theme",JSON.stringify(v))}catch(e){}
+}
+$("#thSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.v)});
+if(mqDark&&mqDark.addEventListener)mqDark.addEventListener("change",()=>setTheme(lget("lawview-theme","auto"),true));
+setTheme(lget("lawview-theme","auto"),true);
 
 /* ---------- 螢幕常亮 ---------- */
 let wakeOn=lget("lawview-wake",false)===true, wl=null, wvid=null;
