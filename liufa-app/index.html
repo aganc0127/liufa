@@ -168,7 +168,7 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 .res li{border-bottom:1px solid var(--rule)}
 .res button{display:block;width:100%;text-align:left;padding:13px 2px}
 .res .rh{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:16px}
-.res .tag{flex:none;font-size:12px;font-weight:600;color:#fff;background:var(--c,var(--law));border-radius:5px;padding:2px 6px;position:relative;top:-1px}
+.res .tag,.nrow .tag{flex:none;font-size:12px;font-weight:600;color:#fff;background:var(--c,var(--law));border-radius:5px;padding:2px 6px;position:relative;top:-1px}
 .res .rx{font-family:var(--serif);font-size:15px;line-height:1.75;color:var(--sub);margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .res .jump .rh{color:var(--law)}
 .count{font-size:13px;color:var(--faint);margin:4px 2px 0}
@@ -225,6 +225,56 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:900px){.rail{right:max(0px,calc(50% - 440px))}}
+/* notes & highlights */
+.ah{grid-template-columns:1fr auto auto auto}
+.ah .nb{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--faint)}
+.ah .nb[aria-pressed="true"]{color:var(--law)}
+.ah .nb:active{background:var(--wash)}
+mark.h{color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+mark.y,.cb .y{background:#FFE36E}mark.g,.cb .g{background:#B5EBA8}mark.p,.cb .p{background:#FFC2D6}mark.b,.cb .b{background:#B7DDFF}
+@media (prefers-color-scheme:dark){mark.h{color:#15181C}}
+mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
+.nt{margin:10px 0 0;padding:10px 12px;border-radius:10px;border-left:3px solid var(--law);background:color-mix(in srgb,var(--law) 7%,var(--paper));
+  font-size:calc(var(--fs) - 2px);line-height:1.75;white-space:pre-wrap;word-break:break-word;cursor:text}
+.nt small{display:block;font-size:12px;color:var(--faint);margin-top:4px;white-space:normal}
+.ne{margin:10px 0 0}
+.ne textarea{width:100%;min-height:110px;resize:vertical;padding:10px 12px;border-radius:10px;border:1.5px solid var(--law);background:var(--sheet);color:var(--ink);
+  font:inherit;font-size:max(16px,calc(var(--fs) - 2px));line-height:1.7}
+.ne textarea:focus{outline:none}
+.ne-b{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:6px}
+.ne-b span{flex:1;font-size:12.5px;color:var(--faint)}
+.ne-b button,.pill{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--sub)}
+.ne-b .ok,.pill.ok{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs) + env(safe-area-inset-bottom) + 12px);z-index:30;display:flex;gap:8px;align-items:center;
+  padding:8px 10px;border-radius:999px;background:var(--sheet);border:1px solid var(--rule);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.cb button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.cb .c{border:2px solid rgba(0,0,0,.08)}
+.cb .c[aria-pressed="true"]{border-color:var(--ink)}
+.cb .e,.cb .n{color:var(--sub);background:var(--wash)}
+.cb .sp{width:1px;height:26px;background:var(--rule);margin:0 2px}
+.nv-seg{margin:12px 0 4px}
+.nv-q{margin-top:10px}
+.nrow{display:block;width:100%;text-align:left;padding:13px 2px;border-bottom:1px solid var(--rule)}
+.nrow .rh{display:flex;gap:8px;align-items:baseline;font-weight:700}
+.nrow .rh small{color:var(--sub);font-weight:600;font-size:14.5px}
+.nrow>span,.nrow>time{width:100%}
+.nrow .tx{width:100%;text-align:left;-webkit-box-pack:start;margin-top:5px;font-size:15px;line-height:1.7;color:var(--ink);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.nrow .tx mark{color:#15181C;border-radius:3px}
+.nrow .tx mark+mark{margin-left:6px}
+.nrow time{display:block;font-size:12px;color:var(--faint);margin-top:4px}
+.sw{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;text-align:left}
+.sw span{flex:1;font-size:16px}
+.sw small{display:block;font-size:12.5px;color:var(--faint);margin-top:2px;line-height:1.5}
+.sw i{flex:none;width:50px;height:30px;border-radius:999px;background:var(--rule);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked="true"] i{background:var(--law)}
+.sw[aria-checked="true"] i::after{transform:translateX(20px)}
+.sh-t.gap{margin-top:18px}
+.cl-box{font-size:14px;line-height:1.7;color:var(--sub);margin:4px 2px 8px}
+.cl-box b{color:var(--ink)}
+.cl-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.cl-f{display:grid;gap:8px;margin:8px 0}
+.cl-f input{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
 </style>
 </head>
 <body>
@@ -252,7 +302,9 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
 </section>
 
 <section class="view" id="bmView" hidden>
-  <h1 class="vh">書籤</h1>
+  <h1 class="vh">我的筆記</h1>
+  <div class="seg nv-seg" id="nvSeg" role="group" aria-label="分類"><button type="button" data-v="n" aria-pressed="true">筆記</button><button type="button" data-v="h" aria-pressed="false">螢光筆</button><button type="button" data-v="b" aria-pressed="false">書籤</button></div>
+  <input class="sin nv-q" id="nq" type="search" placeholder="找筆記內容、法典名稱或條號" autocomplete="off" aria-label="搜尋我的筆記">
   <div id="bmOut"></div>
 </section>
 
@@ -262,18 +314,32 @@ mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-
   <button type="button" data-tab="search">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="round"/></svg>搜尋</button>
   <button type="button" data-tab="bm">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg>書籤</button>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4.5C5 3.7 5.7 3 6.5 3H17l2 2v14.5c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5v-15Z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke-linecap="round"/></svg>筆記</button>
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.02-6</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-1</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
-<div class="sheet" id="fontSheet" role="dialog" aria-label="字級" hidden><div class="grab"></div><div class="sh-t">字級</div>
+<div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
   <div class="fs-row" id="fsRow"></div>
   <p class="fs-demo" id="fsDemo">因故意或過失，不法侵害他人之權利者，負損害賠償責任。</p>
   <div class="sh-t">項次標示</div>
   <div class="seg pn-seg" id="pnSeg" role="group" aria-label="項次標示"><button type="button" data-v="r" aria-pressed="true">I II III　羅馬數字</button><button type="button" data-v="a" aria-pressed="false">1 2 3　阿拉伯數字</button></div>
+  <div class="sh-t gap">螢幕</div>
+  <button class="sw" type="button" role="switch" id="wakeSw" aria-checked="false"><span>螢幕常亮<small id="wakeNote">讀條文時螢幕不會自動變暗、上鎖。</small></span><i></i></button>
+  <div class="sh-t gap">雲端同步</div>
+  <div id="cloudBox"></div>
+  <div class="sh-t gap">備份檔</div>
+  <p class="cl-box">把筆記、螢光筆和書籤存成一個檔案，換手機或想多留一份時可以匯入。</p>
+  <div class="cl-row"><button class="pill" type="button" id="expBtn">匯出備份</button><button class="pill" type="button" id="impBtn">匯入備份</button></div>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+</div>
+<div class="cb" id="cbar" hidden role="toolbar" aria-label="螢光筆">
+  <button class="c y" type="button" data-c="y" aria-label="黃色"></button><button class="c g" type="button" data-c="g" aria-label="綠色"></button><button class="c p" type="button" data-c="p" aria-label="粉紅色"></button><button class="c b" type="button" data-c="b" aria-label="藍色"></button>
+  <span class="sp"></span>
+  <button class="e" type="button" data-c="x" aria-label="移除螢光"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m14 4 6 6-9 9H6l-3-3 11-12Z"/><path d="M9 19h12"/></svg></button>
+  <button class="n" type="button" data-c="note" aria-label="寫筆記"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
 </div>
 <div class="install upd" id="update" hidden role="status" aria-live="polite">
   <img src="icon-192.png" alt="">
@@ -330,7 +396,7 @@ const isDel=a=>a[3].length===1&&/^（?刪除）?$/.test(a[3][0][1]);
 const LKEY="lawview-state";
 function lget(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function cleanState(x){
-  const o={tabs:[],active:null,view:"read",pos:{},fs:18,q:"",scope:"one",bm:[],t:0};
+  const o={tabs:[],active:null,view:"read",pos:{},fs:18,q:"",scope:"one",bm:[],t:0,nt:{},hl:{},bmd:{},nv:"n"};
   if(!x||typeof x!=="object")return o;
   if(Array.isArray(x.tabs))o.tabs=[...new Set(x.tabs.filter(id=>BYID[id]))];
   if(BYID[x.active]&&o.tabs.includes(x.active))o.active=x.active; else o.active=o.tabs[0]||null;
@@ -342,6 +408,15 @@ function cleanState(x){
   if(x.pn==="a")o.pn="a";
   if(Array.isArray(x.bm))o.bm=x.bm.filter(b=>b&&BYID[b.l]&&/^\d+(-\d+)?$/.test(String(b.n))).map(b=>({l:b.l,n:String(b.n),at:+b.at||0})).slice(0,500);
   if(typeof x.t==="number")o.t=x.t;
+  if(["n","h","b"].includes(x.nv))o.nv=x.nv;
+  const okKey=k=>{const m=/^([a-z]+)\|(\d+(?:-\d+)?)$/.exec(k);return m&&BYID[m[1]]};
+  const now=Date.now(), DAY=864e5;
+  if(x.nt&&typeof x.nt==="object")for(const k in x.nt){const v=x.nt[k];if(!okKey(k)||!v||typeof v.x!=="string")continue;
+    const e={x:v.x.slice(0,5000),at:+v.at||0}; if(!e.x){if(now-e.at>60*DAY)continue; if(typeof v.px==="string"&&v.px)e.px=v.px.slice(0,5000)} o.nt[k]=e}
+  if(x.hl&&typeof x.hl==="object")for(const k in x.hl){const v=x.hl[k];if(!okKey(k)||!v||!Array.isArray(v.r))continue;
+    const r=v.r.filter(a=>Array.isArray(a)&&a.length===4&&[0,1,2].every(j=>Number.isInteger(a[j])&&a[j]>=0)&&a[2]>a[1]&&"ygpb".includes(a[3])&&a[3].length===1).slice(0,200);
+    if(!r.length&&now-(+v.at||0)>60*DAY)continue; o.hl[k]={r,at:+v.at||0}}
+  if(x.bmd&&typeof x.bmd==="object")for(const k in x.bmd){if(okKey(k)&&+x.bmd[k]&&now-x.bmd[k]<180*DAY)o.bmd[k]=+x.bmd[k]}
   return o;
 }
 let S=lget(LKEY,null);
@@ -350,47 +425,152 @@ if(!S){ // carry over what the first version saved
   S={tabs:old?[old]:[],active:old,pos:lget("lawview-pos",{}),fs:lget("lawview-fs",18),bm:lget("lawview-bm",[]).map(b=>({l:b.l,n:b.n,at:b.at}))};
 }
 S=cleanState(S);
-let touched=false, cloudDoc=null, cloudT=0, cloudBusy=false, cloudAgain=false, applying=false;
+let applying=false, syncT=0;
 function save(){
   if(applying)return;
   S.t=Date.now();
-  try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
-  clearTimeout(cloudT); cloudT=setTimeout(pushCloud,1200);
+  try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){toast("手機空間不足，這次沒有存到，請先匯出備份")}
+  clearTimeout(syncT); syncT=setTimeout(()=>cloud.sync(),1500);
 }
-async function pushCloud(){
-  if(!cloudDoc)return;
-  if(cloudBusy){cloudAgain=true;return}
-  cloudBusy=true;
-  try{await cloudDoc.set({v:1,data:JSON.stringify(S),updatedAt:S.t})}catch(e){}
-  cloudBusy=false; if(cloudAgain){cloudAgain=false;pushCloud()}
-}
-["pointerdown","keydown","wheel","touchstart"].forEach(ev=>window.addEventListener(ev,()=>{touched=true},{capture:true,passive:true}));
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flushPos();clearTimeout(cloudT);pushCloud()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flushPos();clearTimeout(syncT);cloud.sync()}else{cloud.sync();wakeApply()}});
 window.addEventListener("pagehide",()=>{flushPos()});
-async function cloudSync(){
-  try{
-    if(!window.claude||!window.claude.use)return;
-    const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-    if(!db||!u)return;
-    const uid=await u.id(); if(!uid)return;
-    const doc=db.doc(`data/users/${uid}/lawview-state`);
-    const snap=await doc.get();
-    const raw=snap&&(typeof snap.data==="function"?snap.data():snap.data);
-    let r=null; if(raw&&typeof raw.data==="string"){try{r=cleanState(JSON.parse(raw.data))}catch(e){}}
-    cloudDoc=doc;
-    if(r&&r.t>S.t&&!touched){applyState(r)}
-    else if(!r||S.t>r.t){pushCloud()}
-  }catch(e){}
+
+/* ---------- 雲端：只同步筆記、螢光、書籤與閱讀位置，逐筆比時間合併，不會整份覆蓋 ---------- */
+/* Firebase 網頁設定：建立專案後把 firebaseConfig 貼在這裡 */
+const FB=null;
+const SYNC_KEYS=["nt","hl","bm","bmd","pos"];
+const nkey=(l,n)=>l+"|"+n;
+function syncPart(x){return {t:x.t,nt:x.nt,hl:x.hl,bm:x.bm,bmd:x.bmd,pos:x.pos}}
+function mergeMap(a,b){const o={...a};for(const k in b){if(!o[k]||(b[k].at||0)>(o[k].at||0))o[k]=b[k]}return o}
+function mergeSync(A,B){
+  const bmd={...A.bmd}; for(const k in B.bmd)bmd[k]=Math.max(bmd[k]||0,B.bmd[k]);
+  const m={}; for(const x of [...A.bm,...B.bm]){const k=nkey(x.l,x.n);if(!m[k]||x.at>m[k].at)m[k]=x}
+  const bm=Object.values(m).filter(x=>!((bmd[nkey(x.l,x.n)]||0)>=x.at&&x.at>0)).sort((x,y)=>y.at-x.at).slice(0,500);
+  return {t:Math.max(A.t||0,B.t||0),nt:mergeMap(A.nt,B.nt),hl:mergeMap(A.hl,B.hl),bm,bmd,pos:(B.t||0)>(A.t||0)?{...A.pos,...B.pos}:{...B.pos,...A.pos}};
 }
-function applyState(r){
-  applying=true; S=r;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function takeMerged(M){
+  const before={nt:S.nt,hl:S.hl,bm:S.bm};
+  applying=true; for(const k of SYNC_KEYS)S[k]=M[k]; applying=false;
   try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
-  setFs(S.fs,true); setPn(S.pn,true); $("#q").value=S.q; scopeAll=S.scope==="all";
-  for(const id in panes){if(!S.tabs.includes(id)){panes[id].el.remove();delete panes[id]}}
-  renderTabs();
-  const v=S.view;
-  (S.active?openLaw(S.active,S.pos[S.active]||null,false,true):Promise.resolve(showEmpty())).then(()=>{showTab(v);applying=false});
+  const keys=new Set();
+  for(const f of ["nt","hl"]){const o=before[f],n=S[f];for(const k in {...o,...n})if(!same(o[k],n[k]))keys.add(k)}
+  for(const x of [...before.bm,...S.bm])keys.add(nkey(x.l,x.n));
+  keys.forEach(k=>{const [l,n]=k.split("|");refreshArt(l,n)});
+  if(tab==="bm")renderNv();
 }
+const cloud={be:null,user:"",busy:false,again:false,last:0,err:"",
+  async sync(){
+    if(!this.be)return; if(this.busy){this.again=true;return}
+    this.busy=true;
+    try{
+      const raw=await this.be.get(); let R=null;
+      if(raw){try{R=cleanState(JSON.parse(raw))}catch(e){}}
+      const L=syncPart(S), M=R?mergeSync(L,syncPart(R)):L;
+      if(R&&!same(syncPart(M),L))takeMerged(M);
+      if(!R||!same(syncPart(M),syncPart(R)))await this.be.set(JSON.stringify(syncPart(M)));
+      this.last=Date.now(); this.err="";
+    }catch(e){this.err=navigator.onLine===false?"目前沒有網路，連上後會自動同步":"同步沒有成功，稍後會再試"}
+    this.busy=false; renderCloud();
+    if(this.again){this.again=false;this.sync()}
+  }
+};
+async function claudeBackend(){
+  try{
+    if(!window.claude||!window.claude.use)return false;
+    const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]); if(!db||!u)return false;
+    const uid=await u.id(); if(!uid)return false;
+    const d=db.doc(`data/users/${uid}/lawview-state`);
+    cloud.be={kind:"claude",
+      async get(){const sn=await d.get();const r=sn&&(typeof sn.data==="function"?sn.data():sn.data);return r&&typeof r.data==="string"?r.data:null},
+      async set(s){await d.set({v:2,data:s,updatedAt:Date.now()})}};
+    cloud.user="Claude 帳號"; renderCloud(); cloud.sync(); return true;
+  }catch(e){return false}
+}
+let F=null, fbAuth=null;
+async function fbLoad(){
+  if(F)return F;
+  const m=await import("./fb.js");
+  const app=m.initializeApp(FB); fbAuth=m.getAuth(app); const db=m.getFirestore(app);
+  F={m,db};
+  m.onAuthStateChanged(fbAuth,u=>{
+    if(u){try{localStorage.setItem("lawview-fb","1")}catch(e){}
+      const ref=m.doc(db,"users",u.uid);
+      cloud.be={kind:"fb",async get(){const sn=await m.getDoc(ref);return sn.exists()?sn.data().data:null},async set(s){await m.setDoc(ref,{data:s,updatedAt:Date.now()})}};
+      cloud.user=u.email||u.displayName||"已登入"; cloud.sync();
+    }else{cloud.be=null;cloud.user="";try{localStorage.removeItem("lawview-fb")}catch(e){}}
+    renderCloud();
+  });
+  return F;
+}
+const AUTHERR={"auth/invalid-credential":"Email 或密碼不對","auth/wrong-password":"Email 或密碼不對","auth/user-not-found":"這個 Email 還沒有建立帳號",
+  "auth/email-already-in-use":"這個 Email 已經有帳號，請直接登入","auth/weak-password":"密碼至少要 6 個字","auth/invalid-email":"Email 格式不對",
+  "auth/popup-blocked":"登入視窗被擋住了，請改用 Email 登入","auth/popup-closed-by-user":"登入視窗被關掉了","auth/cancelled-popup-request":"登入視窗被關掉了",
+  "auth/network-request-failed":"目前沒有網路","auth/too-many-requests":"嘗試太多次，請稍後再試","auth/unauthorized-domain":"這個網址還沒加入 Firebase 允許清單",
+  "auth/operation-not-allowed":"Firebase 還沒開啟這種登入方式"};
+const authMsg=e=>AUTHERR[e&&e.code]||"登入沒有成功，請再試一次";
+let clForm=false, clMsg="", clEm="";
+function renderCloud(){
+  const box=$("#cloudBox"); if(!box)return;
+  const t=cloud.last?new Date(cloud.last).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}):"";
+  if(cloud.be){
+    box.innerHTML=`<p class="cl-box">已登入 <b>${esc(cloud.user)}</b>，筆記、螢光筆、書籤會自動同步，換手機或重新安裝登入同一個帳號就會回來。<br>${cloud.err?esc(cloud.err):t?"上次同步 "+t:"同步中…"}</p>`+
+      `<div class="cl-row"><button class="pill" type="button" data-cl="now">立即同步</button>${cloud.be.kind==="fb"?'<button class="pill" type="button" data-cl="out">登出</button>':""}</div>`;
+    return;
+  }
+  if(!FB){box.innerHTML=`<p class="cl-box">雲端同步還在設定中，開通後會在這裡登入。現在筆記先存在這支手機，建議偶爾<b>匯出備份</b>。</p>`;return}
+  box.innerHTML=`<p class="cl-box">登入後筆記會存到雲端，手機壞掉、刪掉 App 或換手機都不會不見。</p>`+
+    `<div class="cl-row"><button class="pill ok" type="button" data-cl="g">用 Google 登入</button><button class="pill" type="button" data-cl="form">用 Email 登入</button></div>`+
+    (clForm?`<div class="cl-f"><input id="clE" type="email" autocomplete="username" placeholder="Email" inputmode="email" value="${esc(clEm)}"><input id="clP" type="password" autocomplete="current-password" placeholder="密碼（至少 6 個字）">`+
+      `<div class="cl-row"><button class="pill ok" type="button" data-cl="in">登入</button><button class="pill" type="button" data-cl="new">建立帳號</button><button class="pill" type="button" data-cl="reset">忘記密碼</button></div></div>`:"")+
+    `<p class="cl-box" style="font-size:12.5px">${clMsg?esc(clMsg):(navigator.standalone?"從主畫面開啟時，Google 登入有時沒有反應，可以改用 Email 登入。":"")}</p>`;
+}
+$("#cloudBox").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cl]"); if(!b)return; const k=b.dataset.cl;
+  if(k==="now"){cloud.sync();return}
+  if(k==="form"){clForm=!clForm;clMsg="";renderCloud();if(clForm)setTimeout(()=>{const i=$("#clE");if(i)i.focus()},50);return}
+  try{
+    const {m}=await fbLoad();
+    if(k==="out"){await m.signOut(fbAuth);toast("已登出，筆記仍留在這支手機");return}
+    if(k==="g"){await m.signInWithPopup(fbAuth,new m.GoogleAuthProvider());clMsg="";return}
+    const em=($("#clE")||{}).value||"", pw=($("#clP")||{}).value||""; clEm=em;
+    if(!em.trim()){clMsg="請先輸入 Email";renderCloud();return}
+    if(k==="reset"){await m.sendPasswordResetEmail(fbAuth,em.trim());clMsg="已寄出重設密碼信，請到信箱收信";renderCloud();return}
+    if(k==="in")await m.signInWithEmailAndPassword(fbAuth,em.trim(),pw);
+    if(k==="new")await m.createUserWithEmailAndPassword(fbAuth,em.trim(),pw);
+    clForm=false; clMsg="";
+  }catch(err){clMsg=err&&err.code?authMsg(err):"目前連不到登入服務，請確認有網路";renderCloud()}
+});
+async function cloudStart(){
+  renderCloud();
+  if(await claudeBackend())return;
+  let was=false; try{was=localStorage.getItem("lawview-fb")==="1"}catch(e){}
+  if(FB&&was){try{await fbLoad()}catch(e){}}
+}
+
+/* ---------- 螢幕常亮 ---------- */
+let wakeOn=lget("lawview-wake",false)===true, wl=null, wvid=null;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function wakeApply(){
+  if(!wakeOn){if(wl){try{await wl.release()}catch(e){}wl=null} if(wvid)wvid.pause(); return}
+  if(document.visibilityState!=="visible")return;
+  let ok=false;
+  if("wakeLock" in navigator){try{if(!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})} ok=true}catch(e){}}
+  if(isIOS||!ok){ // 舊版 iOS 從主畫面開啟時 wakeLock 沒有作用，用一段無聲的小影片讓螢幕保持亮著
+    if(!wvid){wvid=document.createElement("video");wvid.src="wake.mp4";wvid.muted=true;wvid.loop=true;wvid.playsInline=true;
+      ["muted","playsinline","webkit-playsinline"].forEach(a=>wvid.setAttribute(a,""));wvid.setAttribute("aria-hidden","true");
+      wvid.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none";document.body.appendChild(wvid)}
+    try{await wvid.play();ok=true}catch(e){}
+  }
+  return ok;
+}
+function renderWake(){$("#wakeSw").setAttribute("aria-checked",String(wakeOn))}
+$("#wakeSw").addEventListener("click",async()=>{
+  wakeOn=!wakeOn; try{localStorage.setItem("lawview-wake",JSON.stringify(wakeOn))}catch(e){}
+  renderWake(); const ok=await wakeApply();
+  if(wakeOn)toast(ok?"螢幕會保持常亮":"這個瀏覽器不支援螢幕常亮");
+});
+window.addEventListener("pointerdown",()=>{if(wakeOn&&!wl&&(!wvid||wvid.paused))wakeApply()},{capture:true,passive:true});
 
 /* ---------- data ---------- */
 const cache={}; let INDEX=[]; let XF=null; const XD={};
@@ -503,16 +683,17 @@ function lawHTML(d){
   if(d.pre)out.push(`<div class="pre"><b>前言</b>${esc(d.pre.replace(/\s+/g,""))}</div>`);
   for(const it of d.items){
     if(it[0]==="h"){push(`<h2 class="hd l${it[2]}"><span>${esc(tidyHead(it[1]))}</span></h2>`,it[2]<3?fs*3.6:fs*2.6);continue;}
-    const [,n,t,segs]=it, on=S.bm.some(b=>b.l===d.id&&b.n===n);
+    const [,n,t,segs]=it, on=S.bm.some(b=>b.l===d.id&&b.n===n), by=rangesFor(d.id,n), note=noteOf(d.id,n);
     if(isDel(it)){push(`<article class="art del" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">（刪除）</span></span></div></article>`,fs*2.6,true);continue;}
     const np=segs.filter(s=>s[0]===0).length; let pi=0;
-    const body=segs.map(s=>s[0]===0?`<div class="p"><i><span class="rn">${ROMAN[pi]||pi+1}</span><span class="an">${++pi}</span></i><p>${esc(s[1])}</p></div>`:`<div class="k${s[0]===2?" m":""}">${esc(s[1])}</div>`).join("");
+    const body=segs.map((s,si)=>s[0]===0?`<div class="p"><i><span class="rn">${ROMAN[pi]||pi+1}</span><span class="an">${++pi}</span></i><p class="sg" data-i="${si}">${segHTML(s[1],by[si])}</p></div>`:`<div class="k sg${s[0]===2?" m":""}" data-i="${si}">${segHTML(s[1],by[si])}</div>`).join("");
     const lines=segs.reduce((a,s)=>a+Math.ceil(s[1].length/cpl),0)+Math.ceil((t.length+8)/cpl);
     const xx=d.xf&&d.xf[n], xt=xx?`<div class="xt"><button class="xb" type="button" data-k="h" aria-expanded="false">沿革</button>`+(xx===2?`<button class="xb" type="button" data-k="r" aria-expanded="false">立法理由</button>`:"")+`</div>`:"";
     push(`<article class="art" data-n="${n}"><div class="ah"><span class="hl"><span class="no">第 ${n} 條</span><span class="tt">${esc(t)}</span></span>`+
+      `<button class="nb" type="button" aria-pressed="${!!note}" aria-label="筆記"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>`+
       `<button class="bm" type="button" aria-pressed="${on}" aria-label="書籤"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/></svg></button>`+
       `<button class="more" type="button" aria-label="更多動作"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button></div>`+
-      `<div class="ps${np<=1?" one":""}">${body}</div>${xt}</article>`,36+lines*fs*1.9+segs.length*9+(xt?38:0),true);
+      `<div class="ps${np<=1?" one":""}">${body}</div>${note?`<div class="nt">${ntHTML(note)}</div>`:""}${xt}</article>`,36+lines*fs*1.9+segs.length*9+(xt?38:0)+(note?Math.ceil(note.x.length/cpl)*fs*1.8+40:0),true);
   }
   flush();
   out.push(`<p class="endnote">${esc(d.name)}共 ${d.arts.length} 條，條文依全國法規資料庫，最新異動日期 民國${rocDate(d.date)}。條旨為整理用標題，非條文本身內容。<br><a href="${esc(d.url)}" target="_blank" rel="noopener">在全國法規資料庫查看原文</a></p>`);
@@ -629,6 +810,12 @@ function buildRail(){
 /* article actions */
 $("#read").addEventListener("click",e=>{
   const tc=e.target.closest(".tc"); if(tc&&cur){jumpHead(+tc.dataset.h);return}
+  const ne=e.target.closest("[data-ne]"); if(ne&&cur){noteBtn(ne);return}
+  if(e.target.closest(".ne"))return;
+  const nt=e.target.closest(".nt"); if(nt&&cur){editNote(cur.id,nt.closest(".art").dataset.n);return}
+  const mk=e.target.closest("mark.h"); if(mk&&cur&&!hasSel()){pickMark(mk);return}
+  if(cb.mode==="mark")hideBar();
+  const nb=e.target.closest(".nb"); if(nb&&cur){editNote(cur.id,nb.closest(".art").dataset.n);return}
   const xb=e.target.closest(".xb"); if(xb&&cur){toggleX(xb);return}
   const b=e.target.closest(".bm,.more"); if(!b||!cur)return; const el=b.closest(".art"); const a=cur.arts[artIdx[el.dataset.n]]; if(!a)return;
   if(b.classList.contains("bm"))toggleBm(cur.id,a[1]); else openArtSheet(a);
@@ -660,25 +847,27 @@ async function toggleX(btn){
 }
 function toggleBm(l,n){
   const i=S.bm.findIndex(b=>b.l===l&&b.n===n);
-  if(i>=0){S.bm.splice(i,1);toast("已移除書籤")}else{S.bm.unshift({l,n,at:Date.now()});toast("已加入書籤")}
+  if(i>=0){S.bm.splice(i,1);S.bmd[nkey(l,n)]=Date.now();toast("已移除書籤")}else{S.bm.unshift({l,n,at:Date.now()});delete S.bmd[nkey(l,n)];toast("已加入書籤")}
   save();
   const p=panes[l]; if(p){const el=p.arts[p.artIdx[n]];const b=el&&el.querySelector(".bm");if(b)b.setAttribute("aria-pressed",String(i<0))}
-  if(tab==="bm")renderBm();
+  if(tab==="bm")renderNv();
 }
 function openArtSheet(a){
   const d=cur, [,n,t,,map]=a, on=S.bm.some(b=>b.l===d.id&&b.n===n);
   const I={bm:'<path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z"/>',cp:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
     sp:'<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4v-5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',mp:'<circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5.5" r="2"/><circle cx="19" cy="5.5" r="2"/><circle cx="5" cy="18.5" r="2"/><circle cx="19" cy="18.5" r="2"/><path d="m7 7 3.2 3.2M17 7l-3.2 3.2M7 17l3.2-3.2M17 17l-3.2-3.2"/>',
-    gv:'<path d="M4 20h16M5 10h14M12 3.5 4.5 8h15L12 3.5ZM7 10v7M12 10v7M17 10v7"/>'};
+    nt:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',gv:'<path d="M4 20h16M5 10h14M12 3.5 4.5 8h15L12 3.5ZM7 10v7M12 10v7M17 10v7"/>'};
   const ic=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${I[k]}</svg>`;
   $("#artBody").innerHTML=`<div class="sh-t">${esc(BYID[d.id].short)} 第 ${esc(n)} 條</div><div class="sh-s">${esc(t)}</div>`+
     `<button class="act" type="button" data-a="bm">${ic("bm")}${on?"移除書籤":"加入書籤"}</button>`+
+    `<button class="act" type="button" data-a="nt">${ic("nt")}${noteOf(d.id,n)?"編輯筆記":"寫筆記"}</button>`+
     `<button class="act" type="button" data-a="cp">${ic("cp")}複製條文</button>`+
     `<button class="act" type="button" data-a="sp">${ic("sp")}<span>朗讀條文<small>再點一次可停止</small></span></button>`+
     (map?`<a class="act" href="${MAPHUB+esc(map)}" target="_blank" rel="noopener">${ic("mp")}<span>在心智圖中查看<small>開啟小六法總目錄</small></span></a>`:"")+
     `<a class="act" href="${esc(d.url)}" target="_blank" rel="noopener">${ic("gv")}<span>全國法規資料庫原文</span></a>`;
   $("#artBody").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const k=b.dataset.a;
     if(k==="bm"){toggleBm(d.id,n);closeSheets()}
+    else if(k==="nt"){closeSheets(true);editNote(d.id,n)}
     else if(k==="cp"){copy(`${d.name}第${n}條${t?"（"+t+"）":""}\n${plain(a)}`);closeSheets()}
     else if(k==="sp"){speak(`${d.name}第${n.replace("-","條之")}條。${plain(a)}`);closeSheets()}};
   openSheet("#artSheet");
@@ -747,12 +936,12 @@ $("#fsRow").addEventListener("click",e=>{const b=e.target.closest("button");if(b
 function showTab(t,keepScroll){
   if(t===tab&&keepScroll)return;
   if(tab==="read"){readY=window.scrollY;flushPos()}
-  tab=t;
+  tab=t; hideBar();
   $("#readView").hidden=t!=="read"; $("#searchView").hidden=t!=="search"; $("#bmView").hidden=t!=="bm";
   document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(t==="read"){if(!keepScroll)requestAnimationFrame(()=>{measure();const p=cur&&S.pos[cur.id];if(!(p&&jumpTo(p)))window.scrollTo(0,readY);onScroll()})}
   else window.scrollTo(0,0);
-  if(t==="bm")renderBm();
+  if(t==="bm")renderNv();
   if(t==="search")runSearch();
   if(S.view!==t){S.view=t;save()}
 }
@@ -797,22 +986,210 @@ async function runSearch(){
 }
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("#sOut .res button");if(b)b.click()}});
 
-/* bookmarks */
-async function renderBm(){
-  const out=$("#bmOut");
-  if(!S.bm.length){out.innerHTML=`<p class="hint">在條文右上角點<b>書籤</b>圖示，就會收在這裡，方便考前回頭複習。</p>`;return}
-  const ids=[...new Set(S.bm.map(b=>b.l))];
-  try{await Promise.all(ids.map(loadLaw))}catch(e){}
+/* ---------- 筆記與螢光筆 ---------- */
+function segHTML(t,rs){
+  if(!rs||!rs.length)return esc(t);
+  let o="",p=0;
+  for(const [s0,e0,c] of rs){const s=Math.max(p,Math.min(s0,t.length)),e=Math.min(e0,t.length); if(e<=s)continue;
+    o+=esc(t.slice(p,s))+`<mark class="h ${c}" data-s="${s}" data-e="${e}">${esc(t.slice(s,e))}</mark>`; p=e}
+  return o+esc(t.slice(p));
+}
+function rangesFor(l,n){const h=S.hl[nkey(l,n)], by={}; if(h)for(const [i,s,e,c] of h.r)(by[i]=by[i]||[]).push([s,e,c]); for(const k in by)by[k].sort((x,y)=>x[0]-y[0]); return by}
+function noteOf(l,n){const v=S.nt[nkey(l,n)]; return v&&v.x?v:null}
+const ago=t=>{if(!t)return"";const d=new Date(t);return `${d.getFullYear()-1911}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const ntHTML=v=>esc(v.x)+`<small>筆記・${ago(v.at)}</small>`;
+function artEl(l,n){const p=panes[l];return p?p.arts[p.artIdx[n]]:null}
+function refreshArt(l,n){
+  const el=artEl(l,n), d=cache[l]; if(!el||!d)return;
+  const a=d.arts[panes[l].artIdx[n]]; if(!a||isDel(a))return;
+  const by=rangesFor(l,n); el.querySelectorAll(".sg").forEach(sg=>{const i=+sg.dataset.i; if(a[3][i])sg.innerHTML=segHTML(a[3][i][1],by[i])});
+  const note=noteOf(l,n), nb=el.querySelector(".nb"); if(nb)nb.setAttribute("aria-pressed",String(!!note));
+  const bm=el.querySelector(".bm"); if(bm)bm.setAttribute("aria-pressed",String(S.bm.some(b=>b.l===l&&b.n===n)));
+  if(el.querySelector(".ne"))return;
+  let nt=el.querySelector(".nt");
+  if(note){if(!nt){nt=document.createElement("div");nt.className="nt";el.querySelector(".ps").after(nt)} nt.innerHTML=ntHTML(note)}
+  else if(nt)nt.remove();
+}
+function setNote(l,n,x,live){
+  x=String(x).replace(/\s+$/,"").slice(0,5000);
+  const k=nkey(l,n), old=S.nt[k], was=old&&old.x||"";
+  if(was===x)return;
+  S.nt[k]=x?{x,at:Date.now()}:{x:"",at:Date.now(),px:was};
+  save(); if(!live)refreshArt(l,n); else{const el=artEl(l,n),nb=el&&el.querySelector(".nb");if(nb)nb.setAttribute("aria-pressed",String(!!x))}
+}
+function editNote(l,n,quote){
+  if(!cur||cur.id!==l){openLaw(l,n).then(()=>editNote(l,n,quote));return}
+  const el=artEl(l,n); if(!el||el.classList.contains("del"))return;
+  hideBar();
+  let ne=el.querySelector(".ne");
+  if(!ne){
+    const nt=el.querySelector(".nt"); if(nt)nt.remove();
+    ne=document.createElement("div"); ne.className="ne";
+    ne.innerHTML=`<textarea maxlength="5000" aria-label="第 ${esc(n)} 條的筆記" placeholder="寫下這條的重點、實務見解、考點、相關條文…"></textarea><div class="ne-b"><span>打字就會自動存好</span><button type="button" data-ne="del">刪除</button><button type="button" class="ok" data-ne="ok">完成</button></div>`;
+    el.querySelector(".ps").after(ne);
+    const ta=ne.querySelector("textarea"); const v=noteOf(l,n); ta.value=v?v.x:"";
+    const fit=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight+4,window.innerHeight*.6)+"px"};
+    ta.addEventListener("input",()=>{fit();clearTimeout(ta._t);ta._t=setTimeout(()=>setNote(l,n,ta.value,true),400)});
+    ta.addEventListener("blur",()=>{clearTimeout(ta._t);setNote(l,n,ta.value,true)});
+    ta._fit=fit;
+  }
+  const ta=ne.querySelector("textarea");
+  if(quote){ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,"")+"\n":"")+"「"+quote+"」\n";setNote(l,n,ta.value,true)}
+  ta._fit(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length);
+  setTimeout(()=>ne.scrollIntoView({block:"nearest",behavior:"smooth"}),250);
+}
+function closeNote(el){
+  const ne=el.querySelector(".ne"); if(!ne)return; const ta=ne.querySelector("textarea");
+  clearTimeout(ta._t); setNote(cur.id,el.dataset.n,ta.value,true); ne.remove(); refreshArt(cur.id,el.dataset.n);
+}
+function noteBtn(b){
+  const el=b.closest(".art"), k=b.dataset.ne;
+  if(k==="ok"){closeNote(el);return}
+  if(k==="del"){
+    const ta=el.querySelector(".ne textarea"); if(!ta.value.trim()){closeNote(el);return}
+    if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="確定刪除？";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="刪除"}},3000);return}
+    ta.value=""; closeNote(el); toast("已刪除，可以到「筆記」最下面的最近刪除找回");
+  }
+}
+
+/* 選字後出現的螢光筆工具列 */
+const cb={mode:"",sel:null,mk:null};
+const nodeEl=n=>n&&(n.nodeType===1?n:n.parentElement);
+function offIn(el,node,off){const r=document.createRange();r.selectNodeContents(el);r.setEnd(node,off);return r.toString().length}
+function hasSel(){const s=getSelection();return !!(s&&!s.isCollapsed&&String(s).trim())}
+function selInfo(){
+  const ae=document.activeElement; if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"))return null;
+  const sel=getSelection(); if(!sel||sel.isCollapsed||!sel.rangeCount||!cur||tab!=="read")return null;
+  const rg=sel.getRangeAt(0), s0=nodeEl(rg.startContainer), e0=nodeEl(rg.endContainer); if(!s0||!e0)return null;
+  const a1=s0.closest(".art"), a2=e0.closest(".art"); if(!a1||!a2||!a1.closest("#read"))return null;
+  const arts_=a1===a2?[a1]:arts.slice(artIdx[a1.dataset.n],artIdx[a2.dataset.n]+1);
+  if(!arts_.length||arts_.length>8)return null;
+  const out=[];
+  for(const a of arts_){const list=[];
+    a.querySelectorAll(".sg").forEach(el=>{if(!rg.intersectsNode(el))return;
+      const len=el.textContent.length; let s=0,e=len;
+      if(el.contains(rg.startContainer))s=offIn(el,rg.startContainer,rg.startOffset);
+      if(el.contains(rg.endContainer))e=offIn(el,rg.endContainer,rg.endOffset);
+      const tx=el.textContent; while(s<e&&/\s/.test(tx[s]))s++; while(e>s&&/\s/.test(tx[e-1]))e--;
+      if(e>s)list.push([+el.dataset.i,s,e])});
+    if(list.length)out.push({n:a.dataset.n,list});}
+  return out.length?{l:cur.id,arts:out,text:String(sel).trim().slice(0,400)}:null;
+}
+function showBar(mode,c){
+  cb.mode=mode; const bar=$("#cbar"); bar.hidden=false;
+  bar.querySelectorAll(".c").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===c)));
+  bar.querySelector(".e").hidden=mode==="sel"&&!cb.sel.arts.some(x=>S.hl[nkey(cb.sel.l,x.n)]);
+}
+function hideBar(){cb.mode="";cb.sel=null;if(cb.mk){cb.mk.classList.remove("sel");cb.mk=null}$("#cbar").hidden=true}
+let selT=0;
+document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(()=>{
+  const info=selInfo();
+  if(info){if(cb.mk){cb.mk.classList.remove("sel");cb.mk=null} cb.sel=info; showBar("sel","")}
+  else if(cb.mode==="sel"&&!hasSel())hideBar();
+},180)});
+function pickMark(mk){
+  const el=mk.closest(".art"), sg=mk.closest(".sg");
+  if(cb.mk)cb.mk.classList.remove("sel");
+  cb.mk=mk; mk.classList.add("sel");
+  cb.sel={l:cur.id,arts:[{n:el.dataset.n,list:[[+sg.dataset.i,+mk.dataset.s,+mk.dataset.e]]}],text:mk.textContent};
+  showBar("mark",(mk.className.match(/\b([ygpb])\b/)||[])[1]);
+}
+function paint(l,n,list,c){
+  const k=nkey(l,n); let r=(S.hl[k]&&S.hl[k].r||[]).map(x=>x.slice());
+  for(const [i,s,e] of list){const nr=[];
+    for(const x of r){if(x[0]!==i||x[2]<=s||x[1]>=e){nr.push(x);continue} if(x[1]<s)nr.push([i,x[1],s,x[3]]); if(x[2]>e)nr.push([i,e,x[2],x[3]])}
+    r=nr; if(c!=="x")r.push([i,s,e,c]);}
+  r.sort((x,y)=>x[0]-y[0]||x[1]-y[1]); const m=[];
+  for(const x of r){const y=m[m.length-1]; if(y&&y[0]===x[0]&&y[3]===x[3]&&y[2]>=x[1])y[2]=Math.max(y[2],x[2]); else m.push(x)}
+  S.hl[k]={r:m.slice(0,200),at:Date.now()}; refreshArt(l,n);
+}
+$("#cbar").addEventListener("pointerdown",e=>e.preventDefault()); // 點工具列時不要讓選取的字消失
+$("#cbar").addEventListener("mousedown",e=>e.preventDefault());
+$("#cbar").addEventListener("click",e=>{
+  const b=e.target.closest("[data-c]"); if(!b||!cb.sel)return; const c=b.dataset.c, info=cb.sel;
+  if(c==="note"){const q=cb.mode==="sel"||cb.mode==="mark"?info.text:""; try{getSelection().removeAllRanges()}catch(err){} hideBar(); editNote(info.l,info.arts[0].n,q); return}
+  for(const a of info.arts)paint(info.l,a.n,a.list,c);
+  save(); try{getSelection().removeAllRanges()}catch(err){} hideBar();
+  if(c==="x")toast("已移除螢光");
+});
+window.addEventListener("scroll",()=>{if(cb.mode==="mark")hideBar()},{passive:true});
+
+/* ---------- 我的筆記（筆記／螢光筆／書籤） ---------- */
+let nvTrash=false;
+function nvRow(L,d,n,inner,at,tag){const a=d&&d.arts.find(x=>x[1]===n); tag=tag||"button";
+  return `<${tag} class="nrow"${tag==="button"?` type="button" data-l="${L.id}" data-n="${esc(n)}"`:""}><span class="rh"><span class="tag" style="--c:${L.c}">${esc(L.short)}</span><span>第 ${esc(n)} 條</span><small>${esc(a?a[2]:"")}</small></span>${inner}${at?`<time>${ago(at)}</time>`:""}</${tag}>`}
+async function renderNv(){
+  const out=$("#bmOut"), v=S.nv, q=$("#nq").value.trim();
+  const notes=Object.entries(S.nt).filter(([k,x])=>x.x), hls=Object.entries(S.hl).filter(([k,x])=>x.r.length);
+  const cnt={n:notes.length,h:hls.length,b:S.bm.length};
+  $("#nvSeg").querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===v));b.textContent={n:"筆記",h:"螢光筆",b:"書籤"}[b.dataset.v]+(cnt[b.dataset.v]?" "+cnt[b.dataset.v]:"")});
+  $("#nq").hidden=!cnt[v];
+  const ids=new Set([...notes,...hls].map(([k])=>k.split("|")[0]).concat(S.bm.map(b=>b.l)));
+  try{await Promise.all([...ids].map(loadLaw))}catch(e){}
+  if(S.nv!==v)return;
+  const terms=q.split(/\s+/).filter(Boolean);
+  const hit=(L,d,n,txt)=>{const a=d&&d.arts.find(x=>x[1]===n);const hay=[L.short,d?d.name:"",n,"第"+n+"條",a?a[2]:"",txt].join(" ");return terms.every(w=>hay.includes(w))};
   const parts=[];
-  for(const L of LAWS){const list=S.bm.filter(b=>b.l===L.id);if(!list.length)continue;const d=cache[L.id];
-    parts.push(`<div class="bm-h" style="color:${L.c}">${esc(d?d.name:L.short)}</div>`);
-    for(const b of list){const a=d&&d.arts.find(x=>x[1]===b.n);
-      parts.push(`<div class="bm-row"><button type="button" data-l="${L.id}" data-n="${esc(b.n)}"><span class="res"><span class="rh" style="display:flex;gap:8px;font-weight:700"><span>第 ${esc(b.n)} 條</span><span style="color:var(--sub);font-weight:600;font-size:14.5px">${esc(a?a[2]:"")}</span></span><span class="rx" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--serif);font-size:15px;line-height:1.7;color:var(--sub);margin-top:4px">${esc(a?plain(a).replace(/\n/g," "):"")}</span></span></button><button class="x" type="button" data-rm-l="${L.id}" data-rm-n="${esc(b.n)}" aria-label="移除書籤"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`)}}
+  if(v==="n"){
+    if(!notes.length)parts.push(`<p class="hint">在條文右上角點<b>筆</b>的圖示就能寫筆記，或<b>選取一段字</b>後點工具列上的筆，會把那段字引用進筆記。寫好的筆記都會收在這裡。</p>`);
+    notes.sort((x,y)=>y[1].at-x[1].at);
+    for(const [k,x] of notes){const [l,n]=k.split("|"),L=BYID[l],d=cache[l]; if(!hit(L,d,n,x.x))continue; parts.push(nvRow(L,d,n,`<span class="tx">${esc(x.x)}</span>`,x.at))}
+    const trash=Object.entries(S.nt).filter(([k,x])=>!x.x&&x.px).sort((x,y)=>y[1].at-x[1].at);
+    if(trash.length){parts.push(`<p class="hint"><button class="pill" type="button" id="trashBtn">${nvTrash?"收起":"最近刪除的筆記"}（${trash.length}）</button></p>`);
+      if(nvTrash)for(const [k,x] of trash){const [l,n]=k.split("|"),L=BYID[l],d=cache[l];
+        parts.push(`<div class="bm-row"><div style="flex:1;min-width:0;opacity:.7">${nvRow(L,d,n,`<span class="tx">${esc(x.px)}</span>`,x.at,"div")}</div><button class="pill" type="button" data-undo="${esc(k)}">復原</button></div>`)}}
+  }else if(v==="h"){
+    if(!hls.length)parts.push(`<p class="hint">在條文裡<b>長按選取</b>一段字，下方會出現四種顏色的螢光筆；點一下已畫的螢光可以換色或擦掉。畫過的條文會收在這裡。</p>`);
+    hls.sort((x,y)=>y[1].at-x[1].at);
+    for(const [k,x] of hls){const [l,n]=k.split("|"),L=BYID[l],d=cache[l],a=d&&d.arts.find(z=>z[1]===n); if(!a)continue;
+      const frag=x.r.map(([i,s,e,c])=>a[3][i]?`<mark class="${c==="y"?"":""}" style="background:${{y:"#FFE36E",g:"#B5EBA8",p:"#FFC2D6",b:"#B7DDFF"}[c]}">${esc(a[3][i][1].slice(s,e))}</mark>`:"").join("");
+      if(!hit(L,d,n,x.r.map(([i,s,e])=>a[3][i]?a[3][i][1].slice(s,e):"").join(" ")))continue;
+      parts.push(nvRow(L,d,n,`<span class="tx">${frag}</span>`,x.at))}
+  }else{
+    if(!S.bm.length)parts.push(`<p class="hint">在條文右上角點<b>書籤</b>圖示，就會收在這裡，方便考前回頭複習。</p>`);
+    for(const L of LAWS){const list=S.bm.filter(b=>b.l===L.id);if(!list.length)continue;const d=cache[L.id];
+      const rows=list.filter(b=>hit(L,d,b.n,"")); if(!rows.length)continue;
+      parts.push(`<div class="bm-h" style="color:${L.c}">${esc(d?d.name:L.short)}</div>`);
+      for(const b of rows){const a=d&&d.arts.find(x=>x[1]===b.n);
+        parts.push(`<div class="bm-row"><button type="button" data-l="${L.id}" data-n="${esc(b.n)}"><span class="res"><span class="rh" style="display:flex;gap:8px;font-weight:700"><span>第 ${esc(b.n)} 條</span><span style="color:var(--sub);font-weight:600;font-size:14.5px">${esc(a?a[2]:"")}</span></span><span class="rx" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--serif);font-size:15px;line-height:1.7;color:var(--sub);margin-top:4px">${esc(a?plain(a).replace(/\n/g," "):"")}</span></span></button><button class="x" type="button" data-rm-l="${L.id}" data-rm-n="${esc(b.n)}" aria-label="移除書籤"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`)}}
+  }
+  if(q&&cnt[v]&&!parts.some(x=>x.includes('data-l=')))parts.push(`<p class="hint">找不到「${esc(q)}」。</p>`);
   out.innerHTML=parts.join("");
 }
+$("#nvSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.nv=b.dataset.v;save();renderNv()});
+let nqT=0; $("#nq").addEventListener("input",()=>{clearTimeout(nqT);nqT=setTimeout(renderNv,150)});
 $("#bmOut").addEventListener("click",e=>{
+  if(e.target.closest("#trashBtn")){nvTrash=!nvTrash;renderNv();return}
+  const u=e.target.closest("[data-undo]"); if(u){const k=u.dataset.undo,x=S.nt[k]; if(x&&x.px){S.nt[k]={x:x.px,at:Date.now()};save();const [l,n]=k.split("|");refreshArt(l,n);toast("筆記已復原");renderNv()} return}
   const x=e.target.closest("[data-rm-l]"); if(x){toggleBm(x.dataset.rmL,x.dataset.rmN);return}
   const b=e.target.closest("[data-l]"); if(b)openLaw(b.dataset.l,b.dataset.n,true);
+});
+
+/* ---------- 備份檔 ---------- */
+$("#expBtn").addEventListener("click",async()=>{
+  const d=new Date(), ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  const name=`小六法筆記備份-${ymd}.json`;
+  const body=JSON.stringify({app:"小六法",v:1,at:Date.now(),nt:S.nt,hl:S.hl,bm:S.bm,bmd:S.bmd});
+  const blob=new Blob([body],{type:"application/json"});
+  if(isIOS&&navigator.canShare){try{const f=new File([blob],name,{type:"application/json"}); if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==="AbortError")return}}
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000); toast("備份檔已下載");
+});
+$("#impBtn").addEventListener("click",()=>$("#impFile").click());
+$("#impFile").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f)return;
+  let B; try{B=JSON.parse(await f.text())}catch(err){toast("這個檔案不是小六法的備份檔");return}
+  if(!B||B.app!=="小六法"){toast("這個檔案不是小六法的備份檔");return}
+  const R=cleanState({nt:B.nt,hl:B.hl,bm:B.bm,bmd:{}}), now=Date.now(); let cn=0,ch=0,cbk=0;
+  // 匯入只會補回來，不會刪掉手機上現有的東西；被刪掉的筆記也會救回來
+  const M={...syncPart(S),nt:{...S.nt},hl:{...S.hl},bm:S.bm.slice(),bmd:{...S.bmd}};
+  for(const k in R.nt){const x=R.nt[k]; if(!x.x)continue; const o=M.nt[k];
+    if(!o||!o.x){M.nt[k]={x:x.x,at:now};cn++} else if(o.x!==x.x&&!o.x.includes(x.x)){M.nt[k]={x:o.x+"\n\n（從備份匯入）\n"+x.x,at:now};cn++}}
+  for(const k in R.hl){const x=R.hl[k]; if(!x.r.length)continue; const o=M.hl[k];
+    if(!o||!o.r.length){M.hl[k]={r:x.r,at:now};ch++}}
+  for(const b of R.bm){const k=nkey(b.l,b.n); if(!M.bm.some(x=>x.l===b.l&&x.n===b.n)){M.bm.push({l:b.l,n:b.n,at:now});delete M.bmd[k];cbk++}}
+  takeMerged(M); save();
+  toast(cn+ch+cbk?`已匯入：筆記 ${cn}、螢光 ${ch}、書籤 ${cbk}`:"備份裡的內容手機上都已經有了");
 });
 
 let toastT=0;
@@ -833,6 +1210,8 @@ else if(S.active) first=openLaw(S.active,S.pos[S.active]||null,false,true);
 else if(!S.tabs.length&&!S.t){S.tabs=["cv"];S.active="cv";first=openLaw("cv",null,false,true)}
 else {showEmpty();first=Promise.resolve()}
 first.then(()=>{if(view!=="read")showTab(view)});
+renderWake(); if(wakeOn)wakeApply();
+cloudStart();
 /* app: offline cache + add-to-home-screen hint */
 $("#updateX").addEventListener("click",()=>{$("#update").hidden=true});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
