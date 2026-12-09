@@ -327,7 +327,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-4</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-5</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -339,6 +339,8 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
   <div class="seg" id="thSeg" role="group" aria-label="外觀"><button type="button" data-v="auto" aria-pressed="true">跟隨系統</button><button type="button" data-v="light" aria-pressed="false">淺色</button><button type="button" data-v="dark" aria-pressed="false">深色</button><button type="button" data-v="black" aria-pressed="false">純黑</button></div>
   <div class="sh-t gap">螢幕</div>
   <button class="sw" type="button" role="switch" id="wakeSw" aria-checked="false"><span>螢幕常亮<small id="wakeNote">讀條文時螢幕不會自動關閉、上鎖。</small></span><i></i></button>
+  <button class="pill" type="button" id="wakeLogBtn" style="height:28px;font-size:12.5px;margin:2px 0 6px">常亮紀錄</button>
+  <pre id="wakeLog" hidden style="white-space:pre-wrap;font-size:12px;line-height:1.6;color:var(--sub);background:var(--wash);border-radius:10px;padding:8px 10px;margin:0 0 8px;max-height:220px;overflow:auto"></pre>
   <button class="sw" type="button" role="switch" id="dimSw" aria-checked="true"><span>閒置自動變暗<small>常亮時沒碰手機 30 秒先轉暗，3 分鐘後幾乎全黑（OLED 螢幕接近關螢幕的耗電），但不會上鎖，點一下或滑動就恢復。</small></span><i></i></button>
   <div class="sh-t gap">雲端同步</div>
   <div id="cloudBox"></div>
@@ -577,6 +579,10 @@ setTheme(lget("lawview-theme","auto"),true);
 
 /* ---------- 螢幕常亮 ---------- */
 let wakeOn=lget("lawview-wake",false)===true, wl=null, wvid=null, wakeErr="";
+// 常亮紀錄：記下每次開啟／被系統取消的時間，方便查出螢幕為什麼還是關了
+let wlog=[]; try{wlog=JSON.parse(localStorage.getItem("lawview-wakelog"))||[]}catch(e){}
+function wl_(m){const d=new Date();wlog.push(`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")} ${m}`);
+  wlog=wlog.slice(-40);try{localStorage.setItem("lawview-wakelog",JSON.stringify(wlog))}catch(e){} const o=$("#wakeLog");if(o&&!o.hidden)o.textContent=wlog.slice().reverse().join("\n")}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const iosM=/OS (\d+)[_.](\d+)/.exec(navigator.userAgent), iosVer=iosM?+iosM[1]+(+iosM[2])/100:0, iosStr=iosM?iosM[1]+"."+iosM[2]:"?";
 const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
@@ -591,15 +597,15 @@ async function wakeApply(){
   if(!wakeOn){if(wl){try{await wl.release()}catch(e){}wl=null} if(wvid)wvid.pause(); renderWake(); return false}
   if(document.visibilityState!=="visible")return false;
   if(!needVideo&&"wakeLock" in navigator&&!(wl&&!wl.released)){
-    try{wl=await navigator.wakeLock.request("screen");wakeErr="";wl.addEventListener("release",()=>{wl=null;renderWake()})}
-    catch(e){wl=null;wakeErr=e&&e.name||"err"}
+    try{wl=await navigator.wakeLock.request("screen");wakeErr="";wl_("系統常亮：開啟成功");wl.addEventListener("release",()=>{wl=null;wl_("系統常亮：被取消（"+document.visibilityState+"）");renderWake()})}
+    catch(e){wl=null;wakeErr=e&&e.name||"err";wl_("系統常亮：失敗 "+wakeErr)}
   }
-  if(needVideo||!wakeActive()){
+  if(isIOS||needVideo||!wakeActive()){ // iPhone 兩種方法一起用，比較保險
     if(!wvid){wvid=document.createElement("video");wvid.src="wake.mp4";wvid.muted=true;wvid.loop=true;wvid.playsInline=true;
       ["muted","playsinline","webkit-playsinline"].forEach(x=>wvid.setAttribute(x,""));wvid.setAttribute("aria-hidden","true");
-      wvid.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(wvid);
-      wvid.addEventListener("pause",()=>renderWake())}
-    if(wvid.paused){try{await wvid.play()}catch(e){}}
+      wvid.style.cssText="position:fixed;left:0;bottom:0;width:4px;height:4px;opacity:.01;pointer-events:none;z-index:1";document.body.appendChild(wvid);
+      wvid.addEventListener("pause",()=>{if(wakeOn)wl_("影片備援：暫停（"+document.visibilityState+"）");renderWake()})}
+    if(wvid.paused){try{await wvid.play();wl_("影片備援：播放中")}catch(e){wl_("影片備援：無法播放 "+(e&&e.name||""))}}
   }
   renderWake(); return wakeActive();
 }
@@ -615,6 +621,7 @@ function renderWake(){
 }
 $("#wakeSw").addEventListener("click",async()=>{
   wakeOn=!wakeOn; try{localStorage.setItem("lawview-wake",JSON.stringify(wakeOn))}catch(e){}
+  wl_(wakeOn?"打開螢幕常亮":"關閉螢幕常亮");
   const ok=await wakeApply(); undim(); poke();
   if(wakeOn)toast(ok?"螢幕會保持常亮":"這個瀏覽器不支援螢幕常亮");
 });
@@ -628,7 +635,8 @@ function dimRender(){$("#dimSw").setAttribute("aria-checked",String(dimOn));$("#
 let deepT=0;
 function undim(){clearTimeout(deepT);dimmer.classList.remove("on","deep")}
 function poke(){clearTimeout(idleT); if(dimmer.classList.contains("on"))return; if(wakeOn&&dimOn)idleT=setTimeout(()=>{if(wakeOn&&dimOn&&document.visibilityState==="visible"){dimmer.classList.add("on");
-    clearTimeout(deepT);deepT=setTimeout(()=>{if(dimmer.classList.contains("on"))dimmer.classList.add("deep")},150000)}},30000)}
+    wl_("閒置轉暗（常亮"+(wakeActive()?"中":"已失效")+"）");
+    clearTimeout(deepT);deepT=setTimeout(()=>{if(dimmer.classList.contains("on")){dimmer.classList.add("deep");wl_("幾乎全黑（常亮"+(wakeActive()?"中":"已失效")+"）")}},150000)}},30000)}
 // 變暗時：點、滑、捲動都會恢復。遮罩不擋手指，所以滑動會直接捲動條文；
 // 但如果只是點一下，這一下只用來叫醒畫面，不會誤按到下面的條文或按鈕。
 let swallowUntil=0;
@@ -639,6 +647,9 @@ window.addEventListener("click",e=>{if(Date.now()<swallowUntil){swallowUntil=0;e
 window.addEventListener("touchmove",()=>{swallowUntil=0},{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){undim();poke()}});
 $("#dimSw").addEventListener("click",()=>{dimOn=!dimOn;try{localStorage.setItem("lawview-dim",JSON.stringify(dimOn))}catch(e){}dimRender();undim();poke()});
+$("#wakeLogBtn").addEventListener("click",()=>{const o=$("#wakeLog");o.hidden=!o.hidden;
+  o.textContent=(isIOS?`iOS ${iosStr}・${standalone?"主畫面開啟":"Safari 開啟"}・${"wakeLock" in navigator?"有":"沒有"} wakeLock\n`:"")+(wlog.length?wlog.slice().reverse().join("\n"):"（還沒有紀錄）")});
+document.addEventListener("visibilitychange",()=>{if(wakeOn)wl_(document.visibilityState==="hidden"?"App 進入背景／螢幕關閉":"回到 App")});
 let wakeHintT=0;
 async function wakeResume(){ // 回到 App 時先試著恢復；不行就提醒點一下
   if(!wakeOn)return; const ok=await wakeApply();
