@@ -321,7 +321,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.05-3</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-1</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -437,7 +437,7 @@ function save(){
   try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){toast("手機空間不足，這次沒有存到，請先匯出備份")}
   clearTimeout(syncT); syncT=setTimeout(()=>cloud.sync(),1500);
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flushPos();clearTimeout(syncT);cloud.sync()}else{cloud.sync();wakeApply()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flushPos();clearTimeout(syncT);cloud.sync()}else{cloud.sync();wakeResume()}});
 window.addEventListener("pagehide",()=>{flushPos()});
 
 /* ---------- 雲端：只同步筆記、螢光、書籤與閱讀位置，逐筆比時間合併，不會整份覆蓋 ---------- */
@@ -568,28 +568,55 @@ if(mqDark&&mqDark.addEventListener)mqDark.addEventListener("change",()=>setTheme
 setTheme(lget("lawview-theme","auto"),true);
 
 /* ---------- 螢幕常亮 ---------- */
-let wakeOn=lget("lawview-wake",false)===true, wl=null, wvid=null;
+let wakeOn=lget("lawview-wake",false)===true, wl=null, wvid=null, wakeErr="";
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-async function wakeApply(){
-  if(!wakeOn){if(wl){try{await wl.release()}catch(e){}wl=null} if(wvid)wvid.pause(); return}
-  if(document.visibilityState!=="visible")return;
-  let ok=false;
-  if("wakeLock" in navigator){try{if(!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})} ok=true}catch(e){}}
-  if(isIOS||!ok){ // 舊版 iOS 從主畫面開啟時 wakeLock 沒有作用，用一段無聲的小影片讓螢幕保持亮著
-    if(!wvid){wvid=document.createElement("video");wvid.src="wake.mp4";wvid.muted=true;wvid.loop=true;wvid.playsInline=true;
-      ["muted","playsinline","webkit-playsinline"].forEach(a=>wvid.setAttribute(a,""));wvid.setAttribute("aria-hidden","true");
-      wvid.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none";document.body.appendChild(wvid)}
-    try{await wvid.play();ok=true}catch(e){}
-  }
-  return ok;
+const iosM=/OS (\d+)[_.](\d+)/.exec(navigator.userAgent), iosVer=iosM?+iosM[1]+(+iosM[2])/100:0, iosStr=iosM?iosM[1]+"."+iosM[2]:"?";
+const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+// iOS 18.4 以前，從主畫面開啟的 App 拿得到 wakeLock 卻沒有作用，要改用播放無聲影片
+const needVideo=isIOS&&(!("wakeLock" in navigator)||(standalone&&iosVer>0&&iosVer<18.04));
+function wakeActive(){
+  const v=!!(wvid&&!wvid.paused&&!wvid.ended);
+  if(needVideo)return v;
+  return !!(wl&&!wl.released)||v;
 }
-function renderWake(){$("#wakeSw").setAttribute("aria-checked",String(wakeOn))}
+async function wakeApply(){
+  if(!wakeOn){if(wl){try{await wl.release()}catch(e){}wl=null} if(wvid)wvid.pause(); renderWake(); return false}
+  if(document.visibilityState!=="visible")return false;
+  if(!needVideo&&"wakeLock" in navigator&&!(wl&&!wl.released)){
+    try{wl=await navigator.wakeLock.request("screen");wakeErr="";wl.addEventListener("release",()=>{wl=null;renderWake()})}
+    catch(e){wl=null;wakeErr=e&&e.name||"err"}
+  }
+  if(needVideo||!wakeActive()){
+    if(!wvid){wvid=document.createElement("video");wvid.src="wake.mp4";wvid.muted=true;wvid.loop=true;wvid.playsInline=true;
+      ["muted","playsinline","webkit-playsinline"].forEach(x=>wvid.setAttribute(x,""));wvid.setAttribute("aria-hidden","true");
+      wvid.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(wvid);
+      wvid.addEventListener("pause",()=>renderWake())}
+    if(wvid.paused){try{await wvid.play()}catch(e){}}
+  }
+  renderWake(); return wakeActive();
+}
+function renderWake(){
+  $("#wakeSw").setAttribute("aria-checked",String(wakeOn));
+  const n=$("#wakeNote"); if(!n)return;
+  const info=isIOS?`（iOS ${iosStr}・${standalone?"主畫面開啟":"Safari 開啟"}）`:"";
+  if(!wakeOn)n.textContent="讀條文時螢幕不會自動變暗、上鎖。";
+  else if(wakeActive())n.textContent="已啟用，螢幕不會自動變暗。"+info;
+  else if(!("wakeLock" in navigator)&&!isIOS)n.textContent="這個瀏覽器不支援螢幕常亮。";
+  else n.textContent="暫停中：點一下畫面就會恢復。"+info;
+}
 $("#wakeSw").addEventListener("click",async()=>{
   wakeOn=!wakeOn; try{localStorage.setItem("lawview-wake",JSON.stringify(wakeOn))}catch(e){}
-  renderWake(); const ok=await wakeApply();
+  const ok=await wakeApply();
   if(wakeOn)toast(ok?"螢幕會保持常亮":"這個瀏覽器不支援螢幕常亮");
 });
-window.addEventListener("pointerdown",()=>{if(wakeOn&&!wl&&(!wvid||wvid.paused))wakeApply()},{capture:true,passive:true});
+// iPhone 從背景回來時不准自動重新常亮，要等使用者點一下畫面（點擊才算「使用者操作」，按下手指那一刻不算）
+["click","touchend","keydown"].forEach(ev=>window.addEventListener(ev,()=>{if(wakeOn&&!wakeActive())wakeApply()},{capture:true,passive:true}));
+setInterval(()=>{if(wakeOn&&document.visibilityState==="visible"&&!wakeActive())wakeApply()},15000);
+let wakeHintT=0;
+async function wakeResume(){ // 回到 App 時先試著恢復；不行就提醒點一下
+  if(!wakeOn)return; const ok=await wakeApply();
+  if(!ok){clearTimeout(wakeHintT);wakeHintT=setTimeout(()=>{if(wakeOn&&!wakeActive())toast("點一下畫面，螢幕常亮就會恢復")},600)}
+}
 
 /* ---------- data ---------- */
 const cache={}; let INDEX=[]; let XF=null; const XD={};
@@ -1229,7 +1256,7 @@ else if(S.active) first=openLaw(S.active,S.pos[S.active]||null,false,true);
 else if(!S.tabs.length&&!S.t){S.tabs=["cv"];S.active="cv";first=openLaw("cv",null,false,true)}
 else {showEmpty();first=Promise.resolve()}
 first.then(()=>{if(view!=="read")showTab(view)});
-renderWake(); if(wakeOn)wakeApply();
+renderWake(); wakeResume();
 cloudStart();
 /* app: offline cache + add-to-home-screen hint */
 $("#updateX").addEventListener("click",()=>{$("#update").hidden=true});
