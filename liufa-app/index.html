@@ -327,7 +327,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-5</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-6</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -589,9 +589,10 @@ const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(displ
 // iOS 18.4 以前，從主畫面開啟的 App 拿得到 wakeLock 卻沒有作用，要改用播放無聲影片
 const needVideo=isIOS&&(!("wakeLock" in navigator)||(standalone&&iosVer>0&&iosVer<18.04));
 function wakeActive(){
-  const v=!!(wvid&&!wvid.paused&&!wvid.ended);
-  if(needVideo)return v;
-  return !!(wl&&!wl.released)||v;
+  // 有系統常亮功能時，只認系統常亮；影片只在舊版 iOS 主畫面 App 才用（實測 iOS 18.7 影片擋不住自動鎖定）
+  if(needVideo)return !!(wvid&&!wvid.paused&&!wvid.ended);
+  if("wakeLock" in navigator)return !!(wl&&!wl.released);
+  return !!(wvid&&!wvid.paused&&!wvid.ended);
 }
 async function wakeApply(){
   if(!wakeOn){if(wl){try{await wl.release()}catch(e){}wl=null} if(wvid)wvid.pause(); renderWake(); return false}
@@ -600,7 +601,7 @@ async function wakeApply(){
     try{wl=await navigator.wakeLock.request("screen");wakeErr="";wl_("系統常亮：開啟成功");wl.addEventListener("release",()=>{wl=null;wl_("系統常亮：被取消（"+document.visibilityState+"）");renderWake()})}
     catch(e){wl=null;wakeErr=e&&e.name||"err";wl_("系統常亮：失敗 "+wakeErr)}
   }
-  if(isIOS||needVideo||!wakeActive()){ // iPhone 兩種方法一起用，比較保險
+  if(needVideo||!("wakeLock" in navigator)){
     if(!wvid){wvid=document.createElement("video");wvid.src="wake.mp4";wvid.muted=true;wvid.loop=true;wvid.playsInline=true;
       ["muted","playsinline","webkit-playsinline"].forEach(x=>wvid.setAttribute(x,""));wvid.setAttribute("aria-hidden","true");
       wvid.style.cssText="position:fixed;left:0;bottom:0;width:4px;height:4px;opacity:.01;pointer-events:none;z-index:1";document.body.appendChild(wvid);
@@ -626,7 +627,7 @@ $("#wakeSw").addEventListener("click",async()=>{
   if(wakeOn)toast(ok?"螢幕會保持常亮":"這個瀏覽器不支援螢幕常亮");
 });
 // iPhone 從背景回來時不准自動重新常亮，要等使用者點一下畫面（點擊才算「使用者操作」，按下手指那一刻不算）
-["click","touchend","keydown"].forEach(ev=>window.addEventListener(ev,()=>{if(wakeOn&&!wakeActive())wakeApply()},{capture:true,passive:true}));
+["click","touchend","keydown"].forEach(ev=>window.addEventListener(ev,()=>{if(wakeOn&&!wakeActive()){wl_("點畫面，重新開啟常亮");wakeApply()}},{capture:true,passive:true}));
 setInterval(()=>{if(wakeOn&&document.visibilityState==="visible"&&!wakeActive())wakeApply()},15000);
 /* 閒置變暗：網頁不能調手機背光，改用黑色半透明遮罩讓畫面變暗（OLED 螢幕暗的地方比較省電） */
 let dimOn=lget("lawview-dim",true)!==false, idleT=0;
