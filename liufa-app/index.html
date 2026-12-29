@@ -327,7 +327,7 @@ mark.h.sel{outline:2px solid var(--ink);outline-offset:1px}
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.09-6</p></div>
+<div class="sheet" id="lawSheet" role="dialog" aria-label="選擇法典" hidden><div class="grab"></div><div class="sh-t">選擇法典</div><div id="lawList"></div><p class="ver">版本 2026.12.29-1</p></div>
 <div class="sheet" id="tocSheet" role="dialog" aria-label="目錄" hidden><div class="grab"></div><div class="sh-t" id="tocTitle">目錄</div><div id="tocBody"></div></div>
 <div class="sheet" id="artSheet" role="dialog" aria-label="條文動作" hidden><div class="grab"></div><div id="artBody"></div></div>
 <div class="sheet" id="fontSheet" role="dialog" aria-label="閱讀設定" hidden><div class="grab"></div><div class="sh-t">字級</div>
@@ -383,16 +383,50 @@ const LAWS=[
  {id:"sc",seal:"賠",short:"國賠法",grp:"行政法",c:"#185FA5"},
  {id:"ae",seal:"執",short:"行政執行法",grp:"行政法",c:"#185FA5"},
  {id:"lg",seal:"地",short:"地制法",grp:"行政法",c:"#185FA5"},
+ {id:"gia",seal:"資",short:"政資法",grp:"行政法",c:"#185FA5"},
+ {id:"pdp",seal:"個",short:"個資法",grp:"行政法",c:"#185FA5"},
+ {id:"pdl",seal:"懲",short:"公懲法",grp:"行政法",c:"#185FA5"},
+ {id:"eyo",seal:"院",short:"行政院組織法",grp:"行政法",c:"#185FA5"},
  {id:"cv",seal:"民",short:"民法",grp:"民法",c:"#0F6E56"},
+ {id:"cv1",seal:"總",short:"民總施行法",grp:"民法",c:"#0F6E56"},
+ {id:"cv2",seal:"債",short:"債編施行法",grp:"民法",c:"#0F6E56"},
+ {id:"cv3",seal:"物",short:"物權編施行法",grp:"民法",c:"#0F6E56"},
+ {id:"cv4",seal:"親",short:"親屬編施行法",grp:"民法",c:"#0F6E56"},
+ {id:"cv5",seal:"繼",short:"繼承編施行法",grp:"民法",c:"#0F6E56"},
  {id:"cpl",seal:"訟",short:"民訴",grp:"民事程序法",c:"#0B6274"},
  {id:"fam",seal:"家",short:"家事法",grp:"民事程序法",c:"#0B6274"},
  {id:"enf",seal:"強",short:"強執法",grp:"民事程序法",c:"#0B6274"},
+ {id:"nca",seal:"非",short:"非訟法",grp:"民事程序法",c:"#0B6274"},
+ {id:"cdc",seal:"清",short:"消債條例",grp:"民事程序法",c:"#0B6274"},
+ {id:"arb",seal:"仲",short:"仲裁法",grp:"民事程序法",c:"#0B6274"},
+ {id:"dep",seal:"存",short:"提存法",grp:"民事程序法",c:"#0B6274"},
+ {id:"cpa",seal:"消",short:"消保法",grp:"民事特別法",c:"#3D7A3A"},
+ {id:"apt",seal:"寓",short:"公寓條例",grp:"民事特別法",c:"#3D7A3A"},
+ {id:"tru",seal:"信",short:"信託法",grp:"民事特別法",c:"#3D7A3A"},
+ {id:"lnd",seal:"土",short:"土地法",grp:"土地法",c:"#7A5B1E"},
+ {id:"lrr",seal:"登",short:"土地登記規則",grp:"土地法",c:"#7A5B1E"},
+ {id:"eqr",seal:"均",short:"平均地權條例",grp:"土地法",c:"#7A5B1E"},
+ {id:"exp",seal:"徵",short:"土地徵收條例",grp:"土地法",c:"#7A5B1E"},
  {id:"cr",seal:"刑",short:"刑法",grp:"刑法",c:"#993C1D"},
+ {id:"drg",seal:"毒",short:"毒品條例",grp:"刑事特別法",c:"#B0502A"},
+ {id:"aml",seal:"洗",short:"洗錢法",grp:"刑事特別法",c:"#B0502A"},
+ {id:"gun",seal:"槍",short:"槍砲條例",grp:"刑事特別法",c:"#B0502A"},
+ {id:"juv",seal:"少",short:"少事法",grp:"刑事特別法",c:"#B0502A"},
+ {id:"csa",seal:"監",short:"通保法",grp:"刑事特別法",c:"#B0502A"},
  {id:"cp",seal:"訴",short:"刑訴",grp:"刑事訴訟法",c:"#7A2E4E"},
  {id:"co",seal:"公",short:"公司法",grp:"商事法",c:"#854F0B"},
  {id:"bil",seal:"票",short:"票據法",grp:"商事法",c:"#854F0B"},
  {id:"ins",seal:"保",short:"保險法",grp:"商事法",c:"#854F0B"},
  {id:"sea",seal:"證",short:"證交法",grp:"商事法",c:"#854F0B"},
+ {id:"cpy",seal:"著",short:"著作權法",grp:"智慧財產法",c:"#5B3F8C"},
+ {id:"pat",seal:"專",short:"專利法",grp:"智慧財產法",c:"#5B3F8C"},
+ {id:"tm",seal:"標",short:"商標法",grp:"智慧財產法",c:"#5B3F8C"},
+ {id:"lsa",seal:"勞",short:"勞基法",grp:"勞動法",c:"#2E6A8E"},
+ {id:"lca",seal:"件",short:"勞動事件法",grp:"勞動法",c:"#2E6A8E"},
+ {id:"ldp",seal:"爭",short:"勞資爭議法",grp:"勞動法",c:"#2E6A8E"},
+ {id:"gee",seal:"平",short:"性平工作法",grp:"勞動法",c:"#2E6A8E"},
+ {id:"med",seal:"醫",short:"醫療法",grp:"醫事法",c:"#237A78"},
+ {id:"phy",seal:"師",short:"醫師法",grp:"醫事法",c:"#237A78"},
  {id:"pil",seal:"涉",short:"涉外法",grp:"國際私法",c:"#A32D2D"},
  {id:"lwy",seal:"律",short:"律師法",grp:"律師倫理",c:"#4A4A45"}
 ];
