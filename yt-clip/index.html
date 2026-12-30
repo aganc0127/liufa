@@ -85,8 +85,9 @@ li small{display:block;color:var(--soft);font-size:14px}
     </div>
     <div class="share">
       <h2>分享這個片段</h2>
-      <div class="row"><input id="link" type="text" readonly aria-label="片段連結"><button id="copy">複製連結</button><button id="copyEmbed">複製嵌入碼</button></div>
-      <p>打開連結就會播這一段，到結束時間自動停。嵌入碼可以貼進其他網頁，時間只能精確到整數秒。</p>
+      <div class="row"><input id="link" type="text" readonly aria-label="片段連結"><button id="copy">複製連結</button><button id="copyCanva">複製 Canva 用連結</button><button id="copyEmbed">複製嵌入碼</button></div>
+      <p>打開連結就會播這一段，到結束時間自動停。</p>
+      <p>要放進 Canva，請按「複製 Canva 用連結」，再貼到 Canva 的 Embeds 應用程式。Canva 用連結和嵌入碼的時間只能是整數秒。</p>
     </div>
     <div class="row" style="margin-bottom:26px"><input id="name" type="text" style="flex:1 1 220px" placeholder="片段名稱" aria-label="片段名稱"><button id="save">存到清單</button></div>
   </section>
@@ -230,6 +231,8 @@ async function copy(text,btn){
   setTimeout(()=>btn.textContent=old,1600);
 }
 $('copy').onclick=e=>copy(clipUrl(current()),e.currentTarget);
+// Canva 只收 YouTube 網址，它的嵌入服務會讀 start 和 end
+$('copyCanva').onclick=e=>copy(`https://www.youtube.com/watch?v=${vid}&start=${Math.floor(start)}&end=${Math.ceil(end)}`,e.currentTarget);
 $('copyEmbed').onclick=e=>copy(`<iframe width="560" height="315" src="https://www.youtube.com/embed/${vid}?start=${Math.floor(start)}&end=${Math.ceil(end)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`,e.currentTarget);
 
 /* ---- 清單（存在這台裝置的瀏覽器） ---- */
