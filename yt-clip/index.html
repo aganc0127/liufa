@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- YouTube 需要知道影片嵌在哪個網站，否則會出現錯誤 153 -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>影片片段播放</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#21122b;--soft:#6b5b75;--stage:#2c1238;--hot:#ff5a36;--line:#d9cfe0;--tint:#f5eff8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+h1{font-size:32px;line-height:1.15;margin:0}
+h2{font-size:21px;margin:0 0 12px}
+button,input{font:inherit}
+button,.btn{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.main{background:var(--hot);border-color:var(--hot);color:#21122b;font-weight:700}
+:focus-visible{outline:3px solid #7a3fa0;outline-offset:2px}
+input[type=text],input[type=url]{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{background:var(--stage);color:#fff;padding:24px 0 28px}
+.stage form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:16px 0}
+.screen{aspect-ratio:16/9;background:#180820;border-radius:10px;overflow:hidden;position:relative}
+.screen iframe{width:100%;height:100%;border:0;display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#d9c6e3}
+.track{position:relative;height:44px;margin-top:14px}
+.rail,.sel,.now{position:absolute;top:17px;height:10px;border-radius:5px}
+.rail{left:0;right:0;background:#573567}
+.sel{background:var(--hot)}
+.now{width:3px;top:10px;height:24px;background:#fff}
+.track input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;pointer-events:none}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:34px;border-radius:6px;background:#fff;border:3px solid var(--hot);cursor:ew-resize}
+.track input::-moz-range-thumb{pointer-events:auto;width:16px;height:28px;border-radius:6px;background:#fff;border:3px solid var(--hot);cursor:ew-resize}
+.msg{min-height:26px;margin:8px 0 0}
+.stage .msg{color:#ffc2b3}
+.panel{padding:26px 0 0}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.times label{font-weight:700;display:block}
+.times input{font-size:24px;height:54px;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.check{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--hot)}
+.share{background:var(--tint);border-radius:10px;padding:20px;margin:26px 0}
+.share p{margin:10px 0 0;color:var(--soft);font-size:15px}
+.share .row input{flex:1 1 260px}
+ul{list-style:none;margin:0 0 50px;padding:0}
+li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+li div{flex:1 1 220px}
+li small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:560px){.stage form{grid-template-columns:1fr}.times{gap:10px}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="wrap">
+  <h1 id="title">影片片段播放</h1>
+  <form id="load">
+    <input id="url" type="text" inputmode="url" aria-label="YouTube 網址" placeholder="貼上 YouTube 網址" autocomplete="off">
+    <button class="main">載入影片</button>
+  </form>
+  <div class="screen"><div id="player"></div><div class="empty" id="empty">貼上網址後，影片會出現在這裡</div></div>
+  <div class="track" id="track" hidden>
+    <div class="rail"></div><div class="sel" id="sel"></div><div class="now" id="now"></div>
+    <input type="range" id="rs" min="0" step="0.1" aria-label="開始時間">
+    <input type="range" id="re" min="0" step="0.1" aria-label="結束時間">
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="row" id="viewbar" hidden>
+    <button class="main" id="replay">從頭播放片段</button>
+    <a class="btn" id="full" target="_blank" rel="noopener">到 YouTube 看完整影片</a>
+    <a class="btn" id="edit">調整片段</a>
+  </div>
+</div></div>
+
+<main class="wrap" id="editor">
+  <section class="panel" id="panel" hidden>
+    <div class="times">
+      <div><label for="s">開始</label><input id="s" type="text" autocomplete="off"><button id="setS" type="button">用目前畫面</button></div>
+      <div><label for="e">結束</label><input id="e" type="text" autocomplete="off"><button id="setE" type="button">用目前畫面</button></div>
+    </div>
+    <div class="row">
+      <button class="main" id="play">試播片段</button>
+      <label class="check"><input type="checkbox" id="loop">重複播放</label>
+    </div>
+    <div class="share">
+      <h2>分享這個片段</h2>
+      <div class="row"><input id="link" type="text" readonly aria-label="片段連結"><button id="copy">複製連結</button><button id="copyEmbed">複製嵌入碼</button></div>
+      <p>打開連結就會播這一段，到結束時間自動停。嵌入碼可以貼進其他網頁，時間只能精確到整數秒。</p>
+    </div>
+    <div class="row" style="margin-bottom:26px"><input id="name" type="text" style="flex:1 1 220px" placeholder="片段名稱" aria-label="片段名稱"><button id="save">存到清單</button></div>
+  </section>
+  <section id="listbox" class="panel" hidden><h2>存下來的片段</h2><ul id="list"></ul></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let player=null,ready=false,vid='',start=0,end=0,dur=0,clip=false,stopped=false,hold=0,fresh=false,wantT=0;
+const q=new URLSearchParams(location.search);
+const say=t=>$('msg').textContent=t||'';
+
+/* ---- 時間與網址 ---- */
+// 接受 90、1:30、1:02:03、1h2m3s；看不懂就回傳 null
+function parseTime(t){
+  t=String(t).trim().replace(/：/g,':');
+  if(/^\d+(\.\d+)?s?$/i.test(t))return parseFloat(t);
+  if(/^\d+(:\d{1,2}){1,2}(\.\d+)?$/.test(t))return t.split(':').reduce((a,b)=>a*60+parseFloat(b),0);
+  const m=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  return m&&m[0]?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):null;
+}
+function fmt(x){
+  const d=Math.round(x*10),h=Math.floor(d/36000),m=Math.floor(d/600)%60,s=Math.floor(d/10)%60,f=d%10;
+  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')+(f?'.'+f:'');
+}
+function parseUrl(t){
+  t=t.trim();
+  if(/^[\w-]{11}$/.test(t))return{id:t,t:0};
+  let u;try{u=new URL(/^https?:/i.test(t)?t:'https://'+t)}catch{return null}
+  const host=u.hostname.replace(/^(www|m|music)\./,'');
+  let id='';
+  if(host==='youtu.be')id=u.pathname.split('/')[1];
+  else if(host==='youtube.com'||host==='youtube-nocookie.com')
+    id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)||[])[1];
+  if(!/^[\w-]{11}$/.test(id||''))return null;
+  return{id,t:parseTime(u.searchParams.get('t')||u.searchParams.get('start')||'')||0};
+}
+const r1=x=>Math.round(x*10)/10;
+function clipUrl(c){
+  const p=new URLSearchParams({v:c.v,s:r1(c.s),e:r1(c.e)});
+  if(c.loop)p.set('loop','1');
+  if(c.n)p.set('n',c.n);
+  return location.href.split(/[?#]/)[0]+'?'+p;
+}
+const current=()=>({v:vid,s:start,e:end,loop:$('loop').checked,n:$('name').value.trim()});
+
+/* ---- 播放器 ---- */
+const ERR={2:'影片網址不正確。',5:'這部影片無法在播放器裡播放。',100:'找不到影片，可能已刪除或設為私人。',101:'影片擁有者不允許在其他網站播放。',150:'影片擁有者不允許在其他網站播放。',153:'YouTube 無法辨識這個網站。請把檔案放到網站上再開，不要直接點開檔案。'};
+let api;
+const loadApi=()=>api??=new Promise((ok,no)=>{
+  window.onYouTubeIframeAPIReady=ok;
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{api=null;s.remove();no()};document.head.append(s);
+});
+async function open(id,from){
+  if(location.protocol==='file:'){say(ERR[153]);return}
+  say('');vid=id;dur=0;clip=false;stopped=false;fresh=true;wantT=from;
+  try{await loadApi()}catch{say('連不上 YouTube，請檢查網路後再試。');return}
+  if(vid!==id)return;
+  $('empty').hidden=true;
+  if(player){if(ready)player.cueVideoById({videoId:id,startSeconds:from});return}
+  player=new YT.Player('player',{videoId:id,width:'100%',height:'100%',
+    playerVars:{playsinline:1,rel:0,start:Math.floor(from),origin:location.origin},
+    events:{onReady:()=>{ready=true;if(vid!==id)player.cueVideoById({videoId:vid,startSeconds:wantT})},
+      onStateChange:e=>{if(e.data===1&&stopped){stopped=false;playClip()}else if(e.data===0&&clip)finish()},
+      onError:e=>say(ERR[e.data]||'影片無法播放（代碼 '+e.data+'）。')}});
+}
+function playClip(){
+  if(!ready)return;
+  if(!(end>start)){say('結束時間要比開始時間晚。');return}
+  say('');clip=true;stopped=false;
+  hold=Date.now()+700;            // 跳轉需要一點時間，先別判斷是否到達結尾
+  player.seekTo(start,true);player.playVideo();
+}
+function finish(){
+  if($('loop').checked){playClip();return}
+  player.pauseVideo();
+  if(viewing)stopped=true;        // 觀看模式：再按播放就從片段開頭重來
+  else clip=false;                // 編輯模式：再按播放可以繼續往後看
+}
+setInterval(()=>{
+  if(!ready||!player.getDuration)return;
+  const d=player.getDuration()||0,t=player.getCurrentTime()||0;
+  const data=player.getVideoData?.()||{};
+  if(d&&fresh&&(!data.video_id||data.video_id===vid)){   // 影片長度出來了，補上時間軸
+    fresh=false;dur=d;
+    if(!(end>start))end=Math.min(d,start+30);
+    end=Math.min(end,d);if(start>=end)start=Math.max(0,end-1);
+    if(!$('name').value)$('name').value=(data.title||'').slice(0,80);
+    if(viewing&&!q.get('n')&&data.title)$('title').textContent=data.title;
+    draw();
+    if(viewing)playClip();
+  }
+  if(dur)$('now').style.left=Math.min(100,t/dur*100)+'%';
+  if(clip&&!stopped&&Date.now()>hold&&player.getPlayerState()===1&&t>=end-0.05)finish();
+},100);
+
+/* ---- 畫面 ---- */
+function draw(){
+  $('s').value=fmt(start);$('e').value=fmt(end);
+  $('track').hidden=!dur;
+  if(dur){
+    for(const[k,v]of[['rs',start],['re',end]]){$(k).max=dur;$(k).value=v;$(k).disabled=viewing;$(k).hidden=viewing}
+    $('sel').style.left=start/dur*100+'%';$('sel').style.width=(end-start)/dur*100+'%';
+  }
+  $('panel').hidden=viewing||!vid;
+  $('link').value=clipUrl(current());
+}
+function setTimes(s,e){
+  if(dur){s=Math.min(s,dur);e=Math.min(e,dur)}
+  if(!(e>s)){say('結束時間要比開始時間晚。');draw();return false}
+  say('');start=r1(s);end=dur&&e>=dur?dur:r1(e);draw();return true;
+}
+function typed(){
+  const s=parseTime($('s').value),e=parseTime($('e').value);
+  if(s===null||e===null){say('時間格式請寫成 1:30 或 90。');return false}
+  return setTimes(s,e);
+}
+$('load').onsubmit=e=>{
+  e.preventDefault();
+  const r=parseUrl($('url').value);
+  if(!r){say('看不出這是 YouTube 影片網址，請再檢查一次。');return}
+  start=r.t;end=0;$('name').value='';$('loop').checked=false;open(r.id,r.t);
+};
+$('s').onchange=$('e').onchange=typed;
+// 把開始拉過結束（或反過來）時，另一端會跟著移動
+$('rs').oninput=()=>{const s=+$('rs').value;setTimes(Math.min(s,dur-1),Math.max(end,Math.min(dur,s+1)))};
+$('re').oninput=()=>{const e=+$('re').value;setTimes(Math.min(start,Math.max(0,e-1)),Math.max(e,1))};
+$('rs').onchange=()=>{clip=false;player.seekTo(start,true)};
+$('re').onchange=()=>{clip=false;player.seekTo(end,true)};
+$('setS').onclick=()=>{const t=player.getCurrentTime();setTimes(t,end>t?end:Math.min(dur,t+30))};
+$('setE').onclick=()=>setTimes(start,player.getCurrentTime());
+$('play').onclick=()=>typed()&&playClip();
+$('replay').onclick=playClip;
+$('loop').onchange=$('name').oninput=()=>$('link').value=clipUrl(current());
+async function copy(text,btn){
+  const old=btn.dataset.t??=btn.textContent;
+  try{await navigator.clipboard.writeText(text);btn.textContent='已複製'}
+  catch{$('link').value=text;$('link').select();btn.textContent='請手動複製'}
+  setTimeout(()=>btn.textContent=old,1600);
+}
+$('copy').onclick=e=>copy(clipUrl(current()),e.currentTarget);
+$('copyEmbed').onclick=e=>copy(`<iframe width="560" height="315" src="https://www.youtube.com/embed/${vid}?start=${Math.floor(start)}&end=${Math.ceil(end)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`,e.currentTarget);
+
+/* ---- 清單（存在這台裝置的瀏覽器） ---- */
+const KEY='yt-clips';
+let clips=[];try{const x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x))clips=x}catch{}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(clips))}catch{say('這個瀏覽器不允許儲存清單。')}list()}
+function list(){
+  $('listbox').hidden=!clips.length;
+  $('list').replaceChildren(...clips.map((c,i)=>{
+    const li=document.createElement('li'),d=document.createElement('div'),sm=document.createElement('small');
+    d.textContent=c.n||'未命名片段';sm.textContent=fmt(c.s)+' 到 '+fmt(c.e)+(c.loop?'，重複播放':'');d.append(sm);
+    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;return x};
+    li.append(d,b('開啟',()=>{start=c.s;end=c.e;$('loop').checked=!!c.loop;$('name').value=c.n||'';$('url').value='https://youtu.be/'+c.v;open(c.v,c.s);scrollTo(0,0)}),
+      b('複製連結',e=>copy(clipUrl(c),e.currentTarget)),b('刪除',()=>{clips.splice(i,1);store()}));
+    return li;
+  }));
+}
+$('save').onclick=()=>{if(typed()){clips.unshift(current());store()}};
+
+/* ---- 從分享連結打開 ---- */
+const qv=q.get('v')||'',qs=parseTime(q.get('s')||'0')||0,qe=parseTime(q.get('e')||'')||0;
+const linked=/^[\w-]{11}$/.test(qv);
+const viewing=linked&&qe>qs&&!q.has('edit');
+if(linked){
+  start=qs;end=qe;$('loop').checked=q.get('loop')==='1';$('name').value=q.get('n')||'';
+  $('url').value='https://youtu.be/'+qv;
+}
+if(viewing){
+  $('load').hidden=true;$('editor').hidden=true;$('viewbar').hidden=false;
+  if(q.get('n'))document.title=$('title').textContent=q.get('n');
+  $('full').href='https://www.youtube.com/watch?v='+qv+'&t='+Math.floor(qs)+'s';
+  $('edit').href=clipUrl(current())+'&edit=1';
+}else list();
+if(linked)open(qv,qs);
+else if(location.protocol==='file:')say(ERR[153]);
+}
+</script>
+</body>
+</html>
